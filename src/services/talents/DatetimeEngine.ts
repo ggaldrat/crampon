@@ -73,7 +73,7 @@ export class DatetimeEngine implements TalentEngine {
       function: {
         name: 'datetime',
         description:
-          'Get the current date and time. Defaults to the device timezone.',
+          'Get the current date and time in a given place. Only for questions about the time or date.',
         parameters: {
           type: 'object',
           properties: {

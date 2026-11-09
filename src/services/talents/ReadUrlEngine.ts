@@ -18,7 +18,7 @@ const MAX_PAGE_LINKS = 100;
  */
 export class ReadUrlEngine implements TalentEngine {
   readonly name = 'read_url';
-  readonly recommendedContextTokens = 1200;
+  readonly recommendedContextTokens = 800;
 
   async execute(
     args: Record<string, any>,

@@ -38,7 +38,7 @@ export const wikipediaLanguage = (locale: string): string => {
  */
 export class WikipediaEngine implements TalentEngine {
   readonly name = 'wikipedia';
-  readonly recommendedContextTokens = 900;
+  readonly recommendedContextTokens = 500;
 
   constructor(private getLocale: () => string = getDeviceLocale) {}
 
@@ -129,7 +129,7 @@ export class WikipediaEngine implements TalentEngine {
       function: {
         name: 'wikipedia',
         description:
-          'Look up facts on Wikipedia: people, places, events, works, concepts. Returns the introduction of the best matching articles. Use it instead of answering factual questions from memory.',
+          'Look up a fact on Wikipedia: a known person, place, event, work or concept. Returns the introduction of the best matching articles. Not for chatting, writing, or what the user says about themselves.',
         parameters: {
           type: 'object',
           properties: {

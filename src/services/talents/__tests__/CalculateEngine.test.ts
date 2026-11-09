@@ -165,4 +165,28 @@ describe('CalculateEngine', () => {
       expect(result.summary).toMatch(/failed to evaluate/);
     }
   });
+
+  it.each([
+    ['3916 × 8752', 34272832],
+    ['7 ÷ 2', 3.5],
+    ['2,5 * 4', 10],
+    ['14 272 771 + 1', 14272772],
+    ['14,272,771 + 1', 14272772],
+    ['35% of 240', 84],
+    ['15 % * 80', 12],
+    ['max(1,5)', 5],
+    ['2**10', 1024],
+  ])('reads the way models write %s', async (expression, value) => {
+    const result = await engine.execute({expression});
+    expect(result.type).toBe('text');
+    expect(result.summary).toMatch(new RegExp(`= ${value}$`));
+  });
+
+  it('tells the model to answer alone when given words', async () => {
+    const result = await engine.execute({expression: '"pleuvoir"'});
+    expect(result.type).toBe('error');
+    if (result.type === 'error') {
+      expect(result.errorMessage).toMatch(/answer the user directly/);
+    }
+  });
 });

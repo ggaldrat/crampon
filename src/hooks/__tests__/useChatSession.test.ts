@@ -12,7 +12,10 @@ import {
 } from '../../../jest/fixtures/models';
 
 import {useChatSession} from '../useChatSession';
-import {CRAMPON_SYSTEM_PROMPT} from '../../utils/systemPromptResolver';
+import {
+  CRAMPON_SYSTEM_PROMPT,
+  deviceLanguageNote,
+} from '../../utils/systemPromptResolver';
 
 import {
   chatSessionStore,
@@ -599,7 +602,9 @@ describe('useChatSession', () => {
         msg => msg.role === 'system',
       );
       expect(systemMessages).toHaveLength(1);
-      expect(systemMessages[0].content).toBe(CRAMPON_SYSTEM_PROMPT);
+      expect(systemMessages[0].content).toBe(
+        `${CRAMPON_SYSTEM_PROMPT}\n\n${deviceLanguageNote()}`,
+      );
     },
   );
 
@@ -626,7 +631,9 @@ describe('useChatSession', () => {
       msg => msg.role === 'system',
     );
     expect(systemMessages).toHaveLength(1);
-    expect(systemMessages[0].content).toBe(CRAMPON_SYSTEM_PROMPT);
+    expect(systemMessages[0].content).toBe(
+      `${CRAMPON_SYSTEM_PROMPT}\n\n${deviceLanguageNote()}`,
+    );
   });
 
   it('emits multimodal warning when user sends an image but multimodal is disabled', async () => {

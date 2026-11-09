@@ -1,12 +1,32 @@
 import {
   assembleMessages,
   CRAMPON_SYSTEM_PROMPT,
+  cramponSystemPrompt,
+  deviceLanguageNote,
   resolveSystemPrompt,
   resolveSystemMessages,
 } from '../systemPromptResolver';
 import type {Model} from '../types';
 
 describe('systemPromptResolver', () => {
+  describe('cramponSystemPrompt', () => {
+    it('sends recent information to web_search only when it is offered', () => {
+      expect(CRAMPON_SYSTEM_PROMPT).toContain('say that you cannot know it');
+      expect(CRAMPON_SYSTEM_PROMPT).not.toContain('web_search');
+      expect(cramponSystemPrompt(true)).toContain(
+        'search the web with web_search',
+      );
+    });
+  });
+
+  describe('deviceLanguageNote', () => {
+    it('names the phone language', () => {
+      expect(deviceLanguageNote('fr-FR')).toContain('set to French');
+      expect(deviceLanguageNote('en_US')).toContain('set to English');
+      expect(deviceLanguageNote('sv-SE')).toContain('set to sv');
+    });
+  });
+
   describe('resolveSystemPrompt', () => {
     it("returns Crampon's identity, whatever the model's template prompt", () => {
       const model = {

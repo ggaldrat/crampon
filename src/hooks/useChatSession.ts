@@ -28,6 +28,7 @@ import {
 import {routerFailureMessage} from '../utils/routerCopy';
 import {
   assembleMessages,
+  deviceLanguageNote,
   resolveSystemMessages,
 } from '../utils/systemPromptResolver';
 import {convertToChatMessages, removeThinkingParts} from '../utils/chat';
@@ -156,6 +157,7 @@ const prepareCompletion = async ({
       maxToolTurns: DEFAULT_MAX_TURNS,
     }),
     ...(asksDateOrTime(message.text) ? [deviceClockNote(now)] : []),
+    deviceLanguageNote(),
   ];
 
   const messages = assembleMessages(systemMessages, systemPromptFragments, [
