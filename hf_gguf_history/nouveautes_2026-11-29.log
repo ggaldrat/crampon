@@ -1,0 +1,8 @@
+3 nouveau(x) modele(s) GGUF detecte(s) le 2026-11-29
+
+THUSI-Lab/GameDojo-4B
+  4.2 Md param., archi qwen35 (supporte), licence=, vision, depots : bartowski/THUSI-Lab_GameDojo-4B-GGUF
+fabriciocarraro/LFM3-1.7B-BR
+  1.7 Md param., archi lfm3 (supporte), licence=other, depots : bartowski/fabriciocarraro_LFM3-1.7B-BR-GGUF
+occ-ai/OCC-4B
+  4.3 Md param., archi qwen35 (supporte), licence=apache-2.0, vision, depots : bartowski/occ-ai_OCC-4B-GGUF
