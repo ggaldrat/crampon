@@ -1,0 +1,6 @@
+2 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-02
+
+allenai/DR-Tulu2-4B
+  4.2 Md param., archi qwen35 (supporte), licence=apache-2.0, depots : bartowski/allenai_DR-Tulu2-4B-GGUF
+ibm-granite/granite-vision-5.0-4b
+  3.4 Md param., archi granite (supporte), licence=apache-2.0, depots : ibm-granite/granite-vision-5.0-4b-GGUF
