@@ -1,4 +1,4 @@
-5 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-04
+8 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-04
 
 openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF
   7.3 Md param., archi minicpm5_moe (PAS supporte par le llama.cpp de l'appli), licence=apache-2.0, depots : openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF
@@ -10,3 +10,9 @@ srinath-exe/Actuate-Spark-X2.6-4B
   4.1 Md param., archi spark2_5 (supporte), licence=apache-2.0, depots : bartowski/srinath-exe_Actuate-Spark-X2.6-4B-GGUF
 srinath-exe/Actuate-LFM3-1.7B
   1.7 Md param., archi lfm3 (supporte), licence=other, depots : bartowski/srinath-exe_Actuate-LFM3-1.7B-GGUF
+microsoft/Sico-GUI-9B
+  9.0 Md param., archi qwen35 (supporte), licence=mit, vision, depots : bartowski/Sico-GUI-9B-GGUF
+microsoft/Sico-GUI-4B
+  4.2 Md param., archi qwen35 (supporte), licence=mit, vision, depots : bartowski/Sico-GUI-4B-GGUF
+microsoft/Sico-GUI-0.8B
+  0.8 Md param., archi qwen35 (supporte), licence=mit, vision, depots : bartowski/Sico-GUI-0.8B-GGUF
