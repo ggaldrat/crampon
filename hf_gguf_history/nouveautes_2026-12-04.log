@@ -1,0 +1,12 @@
+5 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-04
+
+openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF
+  7.3 Md param., archi minicpm5_moe (PAS supporte par le llama.cpp de l'appli), licence=apache-2.0, depots : openbmb/MiniCPM5-15B-A2.5B-Q3_gud-LCO-GGUF
+google/medgemma-2-E4B-it
+  7.5 Md param., archi gemma4 (supporte), licence=other, depots : unsloth/medgemma-2-E4B-it-GGUF, ggml-org/medgemma-2-E4B-it-GGUF
+kayrab/Turkish-Llama-8b-Doktor
+  8.0 Md param., archi llama (supporte), licence=other, depots : bartowski/kayrab_Turkish-Llama-8b-Doktor-GGUF
+srinath-exe/Actuate-Spark-X2.6-4B
+  4.1 Md param., archi spark2_5 (supporte), licence=apache-2.0, depots : bartowski/srinath-exe_Actuate-Spark-X2.6-4B-GGUF
+srinath-exe/Actuate-LFM3-1.7B
+  1.7 Md param., archi lfm3 (supporte), licence=other, depots : bartowski/srinath-exe_Actuate-LFM3-1.7B-GGUF
