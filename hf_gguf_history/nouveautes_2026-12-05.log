@@ -1,0 +1,6 @@
+2 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-05
+
+nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16
+  4.6 Md param., archi gemma4 (supporte), licence=other, depots : nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB
+Tiiny/OpenFrogNano-4B
+  4.2 Md param., archi qwen35 (supporte), licence=apache-2.0, vision, depots : bartowski/Tiiny_OpenFrogNano-4B-GGUF

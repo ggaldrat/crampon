@@ -59,4 +59,4 @@ flagship,piste veille GGUF,4,ibm-granite/granite-4.1-8b,lmstudio-community/grani
 flagship,piste veille GGUF,5,microsoft/Sico-GUI-4B,bartowski/Sico-GUI-4B-GGUF,Sico-GUI-4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste
 flagship,piste veille GGUF,6,allenai/molmoweb2_4B,bartowski/allenai_molmoweb2_4B-GGUF,allenai_molmoweb2_4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste
 flagship,piste veille GGUF,7,allenai/DR-Tulu2-4B,bartowski/allenai_DR-Tulu2-4B-GGUF,allenai_DR-Tulu2-4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste
-flagship,piste veille GGUF,8,inclusionAI/ZoomGain-4B,bartowski/ZoomGain-4B-GGUF,ZoomGain-4B-Q4_K_M.gguf,2.73,4.2,estimee,,,False,non teste
+flagship,piste veille GGUF,8,nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16,nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB,Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf,4.09,6.0,estimee,,,False,non teste
