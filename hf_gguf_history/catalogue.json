@@ -5831,20 +5831,20 @@
   "params": 1728801600,
   "context": 128000,
   "downloads": 63307,
-  "lastModified": "2026-11-22T04:31:28.000Z",
+  "lastModified": "2026-12-06T05:15:43.000Z",
   "createdAt": "2026-10-28",
   "license": "other",
   "vision": false,
   "vu_le": "2026-10-31",
   "supporte": true,
-  "tailles_du": "2026-11-22T04:31:28.000Z",
+  "tailles_du": "2026-12-06T05:15:43.000Z",
   "depuis_version": "1.22.0"
  },
  "ggml-org/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF": {
   "tailles": {
    "Q8_0": [
     "NVIDIA-Nemotron-3.5-Bolt-E4B-Q8_0.gguf",
-    8031245312
+    8003720576
    ]
   },
   "editeur": "ggml-org",
@@ -5853,13 +5853,13 @@
   "params": 7518069290,
   "context": 65536,
   "downloads": 6190,
-  "lastModified": "2026-11-12T09:59:03.000Z",
+  "lastModified": "2026-12-06T05:17:49.000Z",
   "createdAt": "2026-10-23",
   "license": "apache-2.0",
   "vision": false,
   "vu_le": "2026-10-31",
   "supporte": true,
-  "tailles_du": "2026-11-12T09:59:03.000Z",
+  "tailles_du": "2026-12-06T05:17:49.000Z",
   "depuis_version": "1.19.1"
  },
  "ggml-org/Clef-Flash-GGUF": {
@@ -9981,7 +9981,7 @@
   "architecture": "",
   "params": 8296829952,
   "context": null,
-  "downloads": 730,
+  "downloads": 776,
   "lastModified": "2023-11-27T15:59:52.000Z",
   "createdAt": "2023-11-27",
   "license": "apache-2.0",
@@ -9998,7 +9998,7 @@
   "architecture": "",
   "params": 8296829952,
   "context": null,
-  "downloads": 1339,
+  "downloads": 1338,
   "lastModified": "2023-11-27T15:59:18.000Z",
   "createdAt": "2023-11-27",
   "license": "apache-2.0",
@@ -10015,7 +10015,7 @@
   "architecture": "",
   "params": 2940374016,
   "context": null,
-  "downloads": 270363,
+  "downloads": 272016,
   "lastModified": "2023-11-27T15:58:35.000Z",
   "createdAt": "2023-11-27",
   "license": "apache-2.0",
@@ -13735,14 +13735,14 @@
     1846241408
    ]
   },
-  "tailles_du": "2026-11-15T04:12:06.000Z",
+  "tailles_du": "2026-12-06T05:13:08.000Z",
   "editeur": "ggml-org",
   "base_model": "LiquidAI/d1-Omni-2B",
   "architecture": "lfm3",
   "params": 1728801600,
   "context": 128000,
   "downloads": 2378,
-  "lastModified": "2026-11-15T04:12:06.000Z",
+  "lastModified": "2026-12-06T05:13:08.000Z",
   "createdAt": "2026-11-08",
   "license": "other",
   "vision": false,
@@ -14201,14 +14201,14 @@
     1846238464
    ]
   },
-  "tailles_du": "2026-11-22T04:30:37.000Z",
+  "tailles_du": "2026-12-06T05:14:52.000Z",
   "editeur": "ggml-org",
   "base_model": "LiquidAI/LFM3-1.7B",
   "architecture": "lfm3",
   "params": 1728801600,
   "context": 262144,
   "downloads": 3267,
-  "lastModified": "2026-11-22T04:30:37.000Z",
+  "lastModified": "2026-12-06T05:14:52.000Z",
   "createdAt": "2026-11-18",
   "license": "other",
   "vision": false,
