@@ -107,9 +107,9 @@ unsloth/gemma-4-E4B-it-qat-mobile-GGUF,unsloth,google/gemma-4-E4B-it-qat-mobile-
 lmstudio-community/gemma-4-E4B-it-QAT-GGUF,lmstudio-community,google/gemma-4-E4B-it-qat-q4_0-unquantized,gemma4,True,7.46,False,131072,apache-2.0,6012,2026-06-03,,,gemma-4-E4B-it-QAT-Q4_0.gguf,5.15,,
 unsloth/gemma-4-E4B-it-qat-GGUF,unsloth,google/gemma-4-E4B-it-qat-q4_0-unquantized,gemma4,True,7.46,False,131072,apache-2.0,97816,2026-06-05,,,,,,
 google/gemma-4-E4B-it-qat-q4_0-gguf,google,google/gemma-4-E4B-it-qat-q4_0-unquantized,gemma4,True,7.46,False,131072,apache-2.0,925122,2026-05-01,,,gemma-4-E4B_q4_0-it.gguf,5.15,,
-google/madlad400-3b-mt,google,google/madlad400-3b-mt,,False,2.94,False,,apache-2.0,272016,2023-11-27,,,,,,
-google/madlad400-7b-mt,google,google/madlad400-7b-mt,,False,8.3,False,,apache-2.0,1338,2023-11-27,,,,,,
-google/madlad400-7b-mt-bt,google,google/madlad400-7b-mt-bt,,False,8.3,False,,apache-2.0,776,2023-11-27,,,,,,
+google/madlad400-3b-mt,google,google/madlad400-3b-mt,,False,2.94,False,,apache-2.0,201592,2023-11-27,,,,,,
+google/madlad400-7b-mt,google,google/madlad400-7b-mt,,False,8.3,False,,apache-2.0,1361,2023-11-27,,,,,,
+google/madlad400-7b-mt-bt,google,google/madlad400-7b-mt-bt,,False,8.3,False,,apache-2.0,788,2023-11-27,,,,,,
 unsloth/medgemma-1.5-4b-it-GGUF,unsloth,google/medgemma-1.5-4b-it,gemma3,True,3.88,True,131072,other,60891,2026-01-14,medgemma-1.5-4b-it-Q4_K_M.gguf,2.49,medgemma-1.5-4b-it-Q4_0.gguf,2.37,medgemma-1.5-4b-it-Q8_0.gguf,4.13
 unsloth/medgemma-2-E4B-it-GGUF,unsloth,google/medgemma-2-E4B-it,gemma4,True,7.52,False,131072,other,68900,2026-12-02,,,,,,
 ggml-org/medgemma-2-E4B-it-GGUF,ggml-org,google/medgemma-2-E4B-it,gemma4,True,7.52,False,131072,other,17260,2026-12-03,medgemma-2-E4B-it-Q4_K_M.gguf,5.65,,,medgemma-2-E4B-it-Q8_0.gguf,8.0
@@ -346,7 +346,7 @@ nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB,nvidia,nvidia/NVIDIA-Nemotron-3.5-Bolt-E
 nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-GGUF,nvidia,nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-GGUF,dory,False,3.98,False,262144,other,22512,2026-10-16,,,,,,
 lmstudio-community/OpenReasoning-Nemotron-1.5B-GGUF,lmstudio-community,nvidia/OpenReasoning-Nemotron-1.5B,qwen2,True,1.54,False,131072,,184,2025-07-18,OpenReasoning-Nemotron-1.5B-Q4_K_M.gguf,0.99,,,OpenReasoning-Nemotron-1.5B-Q8_0.gguf,1.65
 lmstudio-community/OpenReasoning-Nemotron-7B-GGUF,lmstudio-community,nvidia/OpenReasoning-Nemotron-7B,qwen2,True,7.62,False,131072,,279,2025-07-18,OpenReasoning-Nemotron-7B-Q4_K_M.gguf,4.68,,,OpenReasoning-Nemotron-7B-Q8_0.gguf,8.1
-nvidia/parakeet-ctc-1.1b,nvidia,nvidia/parakeet-ctc-1.1b,asr,False,1.07,False,,cc-by-4.0,44960,2023-12-28,,,,,parakeet-ctc-1.1b.q8_0.gguf,1.18
+nvidia/parakeet-ctc-1.1b,nvidia,nvidia/parakeet-ctc-1.1b,asr,False,1.07,False,,cc-by-4.0,44185,2023-12-28,,,,,parakeet-ctc-1.1b.q8_0.gguf,1.18
 nvidia/parakeet-tdt-0.6b-v3,nvidia,nvidia/parakeet-tdt-0.6b-v3,asr,False,0.64,False,,cc-by-4.0,550183,2025-08-04,,,,,parakeet-tdt-0.6b-v3.q8_0.gguf,0.71
 bartowski/occ-ai_OCC-4B-GGUF,bartowski,occ-ai/OCC-4B,qwen35,True,4.33,True,262144,apache-2.0,8109,2026-11-29,occ-ai_OCC-4B-Q4_K_M.gguf,2.8,occ-ai_OCC-4B-Q4_0.gguf,2.7,occ-ai_OCC-4B-Q8_0.gguf,4.61
 bartowski/officialmobai_Rostam-S1-4B-GGUF,bartowski,officialmobai/Rostam-S1-4B,spark2_5,True,4.11,False,1048576,apache-2.0,2566,2026-11-02,officialmobai_Rostam-S1-4B-Q4_K_M.gguf,2.62,officialmobai_Rostam-S1-4B-Q4_0.gguf,2.41,officialmobai_Rostam-S1-4B-Q8_0.gguf,4.38
