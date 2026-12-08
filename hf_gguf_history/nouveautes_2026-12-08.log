@@ -1,0 +1,10 @@
+4 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-08
+
+nvidia/Halos-Safety-Reasoner
+  9.0 Md param., archi qwen35 (supporte), licence=openmdw-1.1, vision, depots : bartowski/Halos-Safety-Reasoner-GGUF
+Skywalker0410/ZoomLynx
+  4.4 Md param., archi qwen3vl (supporte), licence=apache-2.0, vision, depots : bartowski/Skywalker0410_ZoomLynx-GGUF
+MubitLabs/Mubit-Llama-3.1-8B-SecOps-CTI
+  8.0 Md param., archi llama (supporte), licence=llama3.1, depots : bartowski/MubitLabs_Mubit-Llama-3.1-8B-SecOps-CTI-GGUF
+abhisheke203/cadence-9b
+  9.0 Md param., archi qwen35 (supporte), licence=, depots : bartowski/abhisheke203_cadence-9b-GGUF
