@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'veille/**'
+      - '.github/workflows/crampon-veille.yml'
       - '**.md'
   workflow_dispatch:
 

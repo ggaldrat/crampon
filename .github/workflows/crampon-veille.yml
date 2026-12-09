@@ -15,6 +15,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write   # veille/alerte.sh opens an issue when the watch keeps failing
 
 jobs:
   veille:
@@ -52,8 +53,20 @@ jobs:
         run: |
           set -euo pipefail
           python3 veille/refresh_hf_catalogue.py
-          # A failed benchmark read keeps the previous CSV.
-          python3 veille/refresh_mobile_benchmark.py || echo "::warning::benchmark read failed, previous scores kept"
+          # A failed benchmark read keeps the previous CSV; the failures in a row are
+          # counted in etat/ and veille/alerte.sh opens an issue past the threshold.
+          mkdir -p "$CRAMPON_VEILLE_DATA/etat"
+          if python3 veille/refresh_mobile_benchmark.py 2> bench.err; then
+            cat bench.err >&2
+            echo 0 > "$CRAMPON_VEILLE_DATA/etat/echecs-benchmark"
+            date -u '+%Y-%m-%dT%H:%M:%SZ' > "$CRAMPON_VEILLE_DATA/etat/benchmark-lu-le"
+          else
+            cat bench.err >&2
+            n=$(cat "$CRAMPON_VEILLE_DATA/etat/echecs-benchmark" 2>/dev/null || echo 0)
+            echo $((n + 1)) > "$CRAMPON_VEILLE_DATA/etat/echecs-benchmark"
+            cp bench.err "$CRAMPON_VEILLE_DATA/etat/derniere-erreur-benchmark"
+            echo "::warning::benchmark read failed ($((n + 1)) in a row), previous scores kept"
+          fi
           python3 veille/compute_recommendations.py
 
       # The app only takes signed rules (src/services/deviceRules/signature.ts),
@@ -79,3 +92,12 @@ jobs:
             git commit -q -m "chore: model watch $(date -u '+%Y-%m-%d %H:%M')"
             git push -q origin HEAD:veille-data
           fi
+
+      # Runs even when a step above failed, so a broken job also raises an issue.
+      - name: Alert after repeated failures
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          CRAMPON_VEILLE_DATA: ${{ github.workspace }}/veille-data
+        run: veille/alerte.sh
