@@ -28,7 +28,7 @@ describe('parseBenchmark', () => {
     servedContextTokens: 16384,
     evalScores: evals(0.1),
   }));
-  const page = pageWith({
+  const data = {
     devices: [{deviceKey: 's26', name: 'Galaxy S26 Ultra'}],
     models: [
       {
@@ -56,7 +56,8 @@ describe('parseBenchmark', () => {
         value: 21_340,
       },
     ],
-  });
+  };
+  const page = pageWith(data);
 
   it('merges the 16K and 64K builds and keeps the 16K score and Android time', () => {
     const rows = parseBenchmark(page);
@@ -67,6 +68,14 @@ describe('parseBenchmark', () => {
       s26E2eS: 21.3,
     });
     expect(rows).toHaveLength(21);
+  });
+
+  it('reads the page when the data object starts with other fields (Nov. 2026)', () => {
+    const wrapped = pageWith({
+      messages: {metricLabels: {common: {higherIsBetter: 'Higher is better'}}},
+      ...data,
+    });
+    expect(parseBenchmark(wrapped)).toEqual(parseBenchmark(page));
   });
 
   it('refuses a page with too few builds', () => {

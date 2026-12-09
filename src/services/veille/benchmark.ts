@@ -91,11 +91,25 @@ export const pageData = (html: string): PageData => {
     ...html.matchAll(/self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)/g),
   ].map(m => JSON.parse(`"${m[1]}"`) as string);
   const text = chunks.join('');
-  const start = text.indexOf('{"devices":');
-  if (start < 0) {
+  const key = text.indexOf('"devices":[');
+  if (key < 0) {
     throw new Error('benchmark data not found in the page');
   }
-  return JSON.parse(text.slice(start, jsonEnd(text, start)));
+  // The object used to start with {"devices":; since late Nov. 2026 it starts
+  // with {"messages":…,"devices":. Walk back brace by brace to the first
+  // object that holds both devices and models.
+  for (let start = text.lastIndexOf('{', key); start >= 0; ) {
+    try {
+      const obj = JSON.parse(text.slice(start, jsonEnd(text, start)));
+      if (obj && obj.devices && obj.models) {
+        return obj as PageData;
+      }
+    } catch {
+      // not a whole object from here: keep walking back
+    }
+    start = start > 0 ? text.lastIndexOf('{', start - 1) : -1;
+  }
+  throw new Error('benchmark data not found in the page');
 };
 
 const score = (e: EvalScores): number | null => {
