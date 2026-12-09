@@ -56,7 +56,7 @@ flagship,piste veille GGUF,1,allenai/Olmo-3-7B-Think,lmstudio-community/Olmo-3-7
 flagship,piste veille GGUF,2,Nanbeige/Nanbeige4.2-3B,bartowski/Nanbeige_Nanbeige4.2-3B-GGUF,Nanbeige_Nanbeige4.2-3B-Q4_K_M.gguf,2.68,4.2,estimee,63,71.4,False,non teste
 flagship,piste veille GGUF,3,tiiuae/Falcon-H1R-7B,unsloth/Falcon-H1R-7B-GGUF,Falcon-H1R-7B-Q4_K_M.gguf,4.6,6.7,estimee,59,60.1,False,non teste
 flagship,piste veille GGUF,4,ibm-granite/granite-4.1-8b,lmstudio-community/granite-4.1-8b-GGUF,granite-4.1-8b-Q4_K_M.gguf,5.35,7.7,estimee,49,69.7,False,non teste
-flagship,piste veille GGUF,5,microsoft/Sico-GUI-4B,bartowski/Sico-GUI-4B-GGUF,Sico-GUI-4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste
-flagship,piste veille GGUF,6,allenai/molmoweb2_4B,bartowski/allenai_molmoweb2_4B-GGUF,allenai_molmoweb2_4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste
-flagship,piste veille GGUF,7,allenai/DR-Tulu2-4B,bartowski/allenai_DR-Tulu2-4B-GGUF,allenai_DR-Tulu2-4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste
-flagship,piste veille GGUF,8,nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16,nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB,Nemotron-3.5-Bolt-E2B-Q4_K_M.gguf,4.09,6.0,estimee,,,False,non teste
+flagship,piste veille GGUF,5,allenai/specter3-large,bartowski/specter3-large-GGUF,specter3-large-Q4_K_M.gguf,2.59,4.1,estimee,,,False,non teste
+flagship,piste veille GGUF,6,microsoft/Sico-GUI-4B,bartowski/Sico-GUI-4B-GGUF,Sico-GUI-4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste
+flagship,piste veille GGUF,7,allenai/molmoweb2_4B,bartowski/allenai_molmoweb2_4B-GGUF,allenai_molmoweb2_4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste
+flagship,piste veille GGUF,8,allenai/DR-Tulu2-4B,bartowski/allenai_DR-Tulu2-4B-GGUF,allenai_DR-Tulu2-4B-Q4_K_M.gguf,2.74,4.3,estimee,,,False,non teste

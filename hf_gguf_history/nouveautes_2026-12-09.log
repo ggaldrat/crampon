@@ -1,0 +1,6 @@
+2 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-09
+
+allenai/specter3-large
+  4.0 Md param., archi qwen3 (supporte), licence=apache-2.0, depots : bartowski/specter3-large-GGUF
+Sentovara/Sentinel-3B
+  3.1 Md param., archi smollm3 (supporte), licence=apache-2.0, depots : bartowski/Sentovara_Sentinel-3B-GGUF
