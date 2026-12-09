@@ -8,6 +8,11 @@ export interface Spec extends TurboModule {
    */
   start(text: string): void;
   stop(): void;
+  /**
+   * True on a network that is not billed by volume (Wi-Fi, Ethernet): the
+   * trial downloads its candidates only there.
+   */
+  isUnmetered(): boolean;
 }
 
 // Android only: iOS has no implementation, so this is null there.

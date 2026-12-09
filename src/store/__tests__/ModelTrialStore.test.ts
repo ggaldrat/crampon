@@ -226,6 +226,67 @@ describe('ModelTrialStore', () => {
     expect(store.choice).toBe(SMALL);
   });
 
+  it('skips without downloading a candidate predicted too slow from the models measured', async () => {
+    runInAction(() => {
+      // sizes as on the motorola: 0.69, 1.27 and 3.0 GB
+      mockModelStore.models[0].size = 0.69e9;
+      mockModelStore.models[1].size = 1.27e9;
+      mockModelStore.models[2].size = 3.0e9;
+    });
+    const store = new ModelTrialStore();
+    await store.run();
+    // SMALL 16 tok/s x 0.69 GB, FAST 8 x 1.27: SLOW predicted 3.7 tok/s at best
+    expect(mockModelStore.checkSpaceAndDownload).not.toHaveBeenCalledWith(SLOW);
+    expect(store.results[SLOW]).toEqual(
+      expect.objectContaining({loaded: false, predicted: true, decodeTps: 3.7}),
+    );
+    expect(devReportStore.report).toHaveBeenCalledWith('model_trial_skipped', {
+      model: SLOW,
+      predictedTps: 3.7,
+      bytesSaved: 3.0e9,
+    });
+    expect(store.settled).toBe(true);
+    expect(store.choice).toBe(FAST);
+    expect(mockModelStore.deleteModel).not.toHaveBeenCalled();
+  });
+
+  it('downloads a candidate when the prediction is borderline', async () => {
+    runInAction(() => {
+      mockModelStore.models[0].size = 0.69e9;
+      mockModelStore.models[1].size = 1.27e9;
+      mockModelStore.models[2].size = 1.75e9; // 11.0 / 1.75 = 6.3 tok/s predicted
+    });
+    const store = new ModelTrialStore();
+    await store.run();
+    expect(mockModelStore.checkSpaceAndDownload).toHaveBeenCalledWith(SLOW);
+    expect(store.results[SLOW].predicted).toBeUndefined();
+  });
+
+  it('waits for Wi-Fi before downloading a candidate', async () => {
+    const unmetered = jest.fn(() => false);
+    (mockTrialService as any).isUnmetered = unmetered;
+    try {
+      const store = new ModelTrialStore();
+      await store.run();
+      // the model already on the phone is tried, the others wait
+      expect(mockRunTrial).toHaveBeenCalledTimes(1);
+      expect(mockModelStore.checkSpaceAndDownload).not.toHaveBeenCalled();
+      expect(devReportStore.report).toHaveBeenCalledWith(
+        'model_trial_waiting_wifi',
+        {model: FAST},
+      );
+      expect(store.downloadFailures[FAST]).toBeUndefined();
+      expect(store.settled).toBe(false);
+
+      unmetered.mockReturnValue(true);
+      await store.run();
+      expect(store.settled).toBe(true);
+      expect(store.choice).toBe(FAST);
+    } finally {
+      delete (mockTrialService as any).isUnmetered;
+    }
+  });
+
   it('runs in the background even with a conversation left open', async () => {
     runInAction(() => {
       mockChatSessionStore.activeSessionId = 'session-1';

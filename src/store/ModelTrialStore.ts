@@ -23,6 +23,26 @@ export const MIN_DECODE_TPS = 6;
 const MAX_DOWNLOAD_FAILURES = 3;
 /** Below this, the app's usual prompt (about 400 tokens) takes over 20 s. */
 export const MIN_PROMPT_TPS = 20;
+/**
+ * On one phone, decode speed times file size stays about the same from model
+ * to model (memory bandwidth): about 11 tok/s x GB on a Snapdragon 695, from
+ * 10.4 to 11.8 over four models. Before downloading a candidate, the trial
+ * predicts its speed from the models already measured, with the highest
+ * product so the prediction leans fast, and skips the ones too slow even so.
+ */
+export const predictDecodeTps = (
+  measured: {decodeTps: number; size?: number}[],
+  size?: number,
+): number | undefined => {
+  const products = measured
+    .filter(m => m.decodeTps > 0 && m.size)
+    .map(m => m.decodeTps * (m.size! / 1e9));
+  if (!products.length || !size) {
+    return undefined;
+  }
+  return Math.max(...products) / (size / 1e9);
+};
+
 /** Raised when the questions change: older results no longer count. */
 export const TRIAL_VERSION = 2;
 
@@ -36,6 +56,8 @@ export type TrialResult = {
   toolTotal?: number;
   at: string;
   version?: number;
+  /** Not downloaded: predicted too slow from the models measured (decodeTps is the prediction). */
+  predicted?: boolean;
 };
 
 /** Observed, so that waiting for idle notices the app going to the background. */
@@ -160,6 +182,9 @@ export class ModelTrialStore {
         if (!model) {
           return;
         }
+        if (!model.isDownloaded && this.skipIfTooSlow(model)) {
+          continue;
+        }
         let outcome = await this.tryModel(model);
         while (outcome === 'interrupted') {
           // the user is chatting: the same model again once they leave
@@ -192,6 +217,12 @@ export class ModelTrialStore {
    */
   private async tryModel(model: Model): Promise<boolean | 'interrupted'> {
     if (!model.isDownloaded) {
+      if (NativeModelTrialService?.isUnmetered?.() === false) {
+        // a trial download is a guess, not worth mobile data: the trial goes
+        // on at the next launch or return to the app on Wi-Fi
+        devReportStore.report('model_trial_waiting_wifi', {model: model.id});
+        return false;
+      }
       if (!(await ensureDownloaded(model))) {
         const failures = (this.downloadFailures[model.id] ?? 0) + 1;
         runInAction(() => {
@@ -255,6 +286,35 @@ export class ModelTrialStore {
     }
   }
 
+  /** Records and reports a candidate predicted too slow; true when skipped. */
+  private skipIfTooSlow(model: Model): boolean {
+    const measured = Object.entries(this.results)
+      .filter(([, r]) => r.loaded && !r.predicted)
+      .map(([id, r]) => ({
+        decodeTps: r.decodeTps,
+        size: modelStore.models.find(m => m.id === id)?.size,
+      }));
+    const predicted = predictDecodeTps(measured, model.size);
+    if (predicted === undefined || predicted >= MIN_DECODE_TPS) {
+      return false;
+    }
+    this.record(
+      model.id,
+      {
+        loaded: false,
+        predicted: true,
+        decodeTps: Math.round(predicted * 10) / 10,
+      },
+      [],
+    );
+    devReportStore.report('model_trial_skipped', {
+      model: model.id,
+      predictedTps: Math.round(predicted * 10) / 10,
+      bytesSaved: model.size,
+    });
+    return true;
+  }
+
   private record(
     id: string,
     r: Partial<TrialResult> & {loaded: boolean},
@@ -281,6 +341,7 @@ export class ModelTrialStore {
         toolTotal: result.toolTotal,
         at: result.at,
         version: result.version,
+        predicted: result.predicted,
       };
     });
     devReportStore.report('model_trial', {

@@ -1,5 +1,7 @@
 package com.pocketpal.trial
 
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.module.annotations.ReactModule
 import com.pocketpal.specs.NativeModelTrialServiceSpec
@@ -20,5 +22,11 @@ class ModelTrialServiceModule(reactContext: ReactApplicationContext) :
 
   override fun stop() {
     ModelTrialService.stop(reactApplicationContext)
+  }
+
+  override fun isUnmetered(): Boolean {
+    val cm = reactApplicationContext.getSystemService(ConnectivityManager::class.java) ?: return false
+    val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+    return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
   }
 }
