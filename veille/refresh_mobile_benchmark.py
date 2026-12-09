@@ -38,8 +38,18 @@ def donnees(html):
     """Objet {devices, models, measurements} reconstitue depuis les morceaux Next.js."""
     morceaux = re.findall(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', html)
     txt = "".join(json.loads(f'"{m}"') for m in morceaux)
-    obj, _ = json.JSONDecoder().raw_decode(txt, txt.index('{"devices":'))
-    return obj
+    # L'objet commence par {"devices": ou, depuis fin nov. 2026, par {"messages":…,"devices": :
+    # on remonte d'accolade en accolade jusqu'au premier objet qui contient devices et models.
+    dec, fin = json.JSONDecoder(), txt.index('"devices":[')
+    debut = fin
+    while (debut := txt.rfind('{', 0, debut)) >= 0:
+        try:
+            obj, _ = dec.raw_decode(txt, debut)
+        except ValueError:
+            continue
+        if isinstance(obj, dict) and "devices" in obj and "models" in obj:
+            return obj
+    raise ValueError("objet devices/models introuvable")
 
 
 def score(e):
