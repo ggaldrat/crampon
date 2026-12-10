@@ -299,18 +299,6 @@
    "description": "4 candidate(s); primary: gemma-3-1b. Validated against community benchmarks.",
    "candidates": [
     {
-     "model": "minicpm51b",
-     "display_name": "MiniCPM5-1B",
-     "quant": "q4_k_m",
-     "hf_repo": "openbmb/MiniCPM5-1B-GGUF",
-     "hf_filename": "MiniCPM5-1B-Q4_K_M.gguf",
-     "params": 1080632832,
-     "size_bytes": 688065920,
-     "min_ram_gb": 1.6,
-     "_source": "crampon",
-     "min_app_version": "1.19.1"
-    },
-    {
      "model": "lfm2512bthinking",
      "display_name": "LFM2.5-1.2B-Thinking",
      "quant": "q4_k_m",
@@ -319,6 +307,18 @@
      "params": 1170340608,
      "size_bytes": 730894816,
      "min_ram_gb": 1.7,
+     "_source": "crampon",
+     "min_app_version": "1.19.1"
+    },
+    {
+     "model": "minicpm51b",
+     "display_name": "MiniCPM5-1B",
+     "quant": "q4_k_m",
+     "hf_repo": "openbmb/MiniCPM5-1B-GGUF",
+     "hf_filename": "MiniCPM5-1B-Q4_K_M.gguf",
+     "params": 1080632832,
+     "size_bytes": 688065920,
+     "min_ram_gb": 1.6,
      "_source": "crampon",
      "min_app_version": "1.19.1"
     },
