@@ -1,0 +1,6 @@
+2 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-11
+
+CohereLabs/cohere-transcribe-2.0
+  0.2 Md param., archi cohere_asr_v2 (PAS supporte par le llama.cpp de l'appli), licence=apache-2.0, depots : ggml-org/cohere-transcribe-2.0-GGUF
+CohereLabs/cohere-transcribe-2.0-nano
+  0.1 Md param., archi cohere_asr_v2 (PAS supporte par le llama.cpp de l'appli), licence=apache-2.0, depots : ggml-org/cohere-transcribe-2.0-nano-GGUF
