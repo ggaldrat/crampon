@@ -1,0 +1,8 @@
+3 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-18
+
+WarCollarIndustries/Nanbeige4.3-3B-Chiseled
+  4.2 Md param., archi nanbeige (supporte), licence=apache-2.0, depots : bartowski/WarCollarIndustries_Nanbeige4.3-3B-Chiseled-GGUF
+DamiaPoquet/Nanbeige4.3-3B-SecOps
+  4.2 Md param., archi nanbeige (supporte), licence=apache-2.0, depots : bartowski/DamiaPoquet_Nanbeige4.3-3B-SecOps-GGUF
+HuggingFaceSwarms/SmolSwarm-9B
+  9.0 Md param., archi qwen35 (supporte), licence=apache-2.0, vision, depots : bartowski/HuggingFaceSwarms_SmolSwarm-9B-GGUF
