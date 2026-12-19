@@ -356,6 +356,7 @@ nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB,nvidia,nvidia/NVIDIA-Nemotron-3.5-Bolt-E
 unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF,unsloth,nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16,gemma4,True,7.52,False,131072,other,692269,2026-10-23,,,,,dflash-NVIDIA-Nemotron-3.5-Bolt-E4B-Q8_0.gguf,0.4
 ggml-org/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF,ggml-org,nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16,gemma4,True,7.52,False,65536,apache-2.0,9023,2026-10-23,,,,,NVIDIA-Nemotron-3.5-Bolt-E4B-Q8_0.gguf,8.0
 nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB,nvidia,nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16,gemma4,True,7.52,False,65536,other,237518,2026-10-05,Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf,6.18,,,,
+ggml-org/NVIDIA-Nemotron-3.5-Decision-8B-GGUF,ggml-org,nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16,mistral3,True,8.49,False,131072,apache-2.0,0,2026-12-19,NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M.gguf,5.77,,,NVIDIA-Nemotron-3.5-Decision-8B-Q8_0.gguf,9.03
 nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-GGUF,nvidia,nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-GGUF,dory,False,3.98,False,262144,other,12051,2026-10-16,,,,,,
 lmstudio-community/OpenReasoning-Nemotron-1.5B-GGUF,lmstudio-community,nvidia/OpenReasoning-Nemotron-1.5B,qwen2,True,1.54,False,131072,,748,2025-07-18,OpenReasoning-Nemotron-1.5B-Q4_K_M.gguf,0.99,,,OpenReasoning-Nemotron-1.5B-Q8_0.gguf,1.65
 lmstudio-community/OpenReasoning-Nemotron-7B-GGUF,lmstudio-community,nvidia/OpenReasoning-Nemotron-7B,qwen2,True,7.62,False,131072,,1023,2025-07-18,OpenReasoning-Nemotron-7B-Q4_K_M.gguf,4.68,,,OpenReasoning-Nemotron-7B-Q8_0.gguf,8.1

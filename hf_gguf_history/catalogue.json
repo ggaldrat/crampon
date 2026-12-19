@@ -15619,5 +15619,31 @@
   "vu_le": "2026-12-18",
   "supporte": true,
   "depuis_version": "1.19.1"
+ },
+ "ggml-org/NVIDIA-Nemotron-3.5-Decision-8B-GGUF": {
+  "tailles": {
+   "Q4_K_M": [
+    "NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M.gguf",
+    5765711136
+   ],
+   "Q8_0": [
+    "NVIDIA-Nemotron-3.5-Decision-8B-Q8_0.gguf",
+    9028879648
+   ]
+  },
+  "tailles_du": "2026-12-19T15:19:56.000Z",
+  "editeur": "ggml-org",
+  "base_model": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+  "architecture": "mistral3",
+  "params": 8489553920,
+  "context": 131072,
+  "downloads": 0,
+  "lastModified": "2026-12-19T15:19:56.000Z",
+  "createdAt": "2026-12-19",
+  "license": "apache-2.0",
+  "vision": false,
+  "vu_le": "2026-12-19",
+  "supporte": true,
+  "depuis_version": "1.19.1"
  }
 }
