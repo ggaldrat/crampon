@@ -15302,21 +15302,21 @@
   "tailles": {
    "Q4_K_M": [
     "cohere-transcribe-2.0-Q4_K_M.gguf",
-    94622048
+    94624832
    ],
    "Q8_0": [
     "cohere-transcribe-2.0-Q8_0.gguf",
-    160928096
+    160930880
    ]
   },
-  "tailles_du": "2026-12-13T11:08:12.000Z",
+  "tailles_du": "2026-12-20T03:07:09.000Z",
   "editeur": "ggml-org",
   "base_model": "CohereLabs/cohere-transcribe-2.0",
   "architecture": "cohere_asr_v2",
   "params": 151024640,
   "context": 4096,
   "downloads": 5785,
-  "lastModified": "2026-12-13T11:08:12.000Z",
+  "lastModified": "2026-12-20T03:07:09.000Z",
   "createdAt": "2026-12-11",
   "license": "apache-2.0",
   "vision": false,
@@ -15328,21 +15328,21 @@
   "tailles": {
    "Q4_K_M": [
     "cohere-transcribe-2.0-nano-Q4_K_M.gguf",
-    54378496
+    54379904
    ],
    "Q8_0": [
     "cohere-transcribe-2.0-nano-Q8_0.gguf",
-    89563136
+    89564544
    ]
   },
-  "tailles_du": "2026-12-13T11:07:23.000Z",
+  "tailles_du": "2026-12-20T03:06:15.000Z",
   "editeur": "ggml-org",
   "base_model": "CohereLabs/cohere-transcribe-2.0-nano",
   "architecture": "cohere_asr_v2",
   "params": 83901440,
   "context": 4096,
   "downloads": 3352,
-  "lastModified": "2026-12-13T11:07:23.000Z",
+  "lastModified": "2026-12-20T03:06:15.000Z",
   "createdAt": "2026-12-11",
   "license": "apache-2.0",
   "vision": false,
