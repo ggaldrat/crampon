@@ -1,0 +1,8 @@
+3 nouveau(x) modele(s) GGUF detecte(s) le 2026-12-21
+
+0xA50C1A1/Ametrine-8B
+  8.5 Md param., archi mistral3 (supporte), licence=apache-2.0, vision, depots : bartowski/0xA50C1A1_Ametrine-8B-GGUF
+inclusionAI/finerich_8B
+  8.2 Md param., archi qwen3vl (supporte), licence=, vision, depots : bartowski/finerich_8B-GGUF
+inclusionAI/finerich_4B
+  4.0 Md param., archi qwen3vl (supporte), licence=, vision, depots : bartowski/finerich_4B-GGUF
