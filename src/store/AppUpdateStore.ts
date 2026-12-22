@@ -10,7 +10,6 @@ import {chatSessionStore} from './ChatSessionStore';
 import {devReportStore} from './DevReportStore';
 import {modelStore} from './ModelStore';
 import {modelUpdateStore} from './ModelUpdateStore';
-import {uiStore} from './UIStore';
 
 /**
  * Where version.json is published: the GitHub release built by
@@ -61,12 +60,10 @@ export class AppUpdateStore {
       name: 'AppUpdateStore',
       properties: ['installingVersion', 'failedVersions'],
       storage: AsyncStorage,
-    }).then(() => {
-      when(
-        () => uiStore.hasCompletedOnboarding,
-        () => this.run(),
-      );
     });
+    // Crampon : plus de mise à jour automatique de l'appli (décision du
+    // 22/12/2026) ; les nouvelles versions s'installent depuis le site.
+    // run() n'est plus appelé.
   }
 
   /** Nothing is running that an app restart would interrupt. */

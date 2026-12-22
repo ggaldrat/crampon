@@ -7,8 +7,7 @@ import {chatSessionStore} from './ChatSessionStore';
 import {devReportStore} from './DevReportStore';
 import {ensureDownloaded} from './ensureDownloaded';
 import {modelStore} from './ModelStore';
-import {modelTrialStore, setTrialResumeHandler} from './ModelTrialStore';
-import {uiStore} from './UIStore';
+import {modelTrialStore} from './ModelTrialStore';
 
 import {Model, ModelOrigin} from '../utils/types';
 
@@ -46,22 +45,15 @@ export class ModelUpdateStore {
           this.failedIds = [];
         });
       }
-      when(
-        () =>
-          modelStore.rulesSettled &&
-          modelStore.launchReloadSettled &&
-          uiStore.hasCompletedOnboarding,
-        () => this.trialThenRun(),
-      );
+      // Crampon : plus d'essai de modèles ni de changement de modèle
+      // automatique (décision du 22/12/2026). Le modèle est celui de
+      // l'accueil ; le contrôle de vitesse (SpeedCheckStore) propose un
+      // modèle plus léger, et la personne choisit.
     });
-    setTrialResumeHandler(() => this.trialThenRun());
   }
 
   setEnabled(value: boolean) {
     this.enabled = value;
-    if (value) {
-      this.trialThenRun();
-    }
   }
 
   /** The model chat uses: loaded now, or the one reloaded at next launch. */

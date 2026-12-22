@@ -103,7 +103,10 @@ jobs:
           GRADLE_USER_HOME: ${{ runner.temp }}/.gradle
         run: |
           set -euo pipefail
-          ./gradlew assembleProdRelease 2>&1 | tee android-build.log
+          # Hors main : version d'essai, nommée « 1.22.0-essai » dans l'appli.
+          SUFFIX=""
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then SUFFIX="-PcramponVersionSuffix=-essai"; fi
+          ./gradlew assembleProdRelease $SUFFIX 2>&1 | tee android-build.log
 
       # COUPLING: the grepped string is printed by llama.rn's android/build.gradle.
       - name: Verify the variant allowlist reached the llama.rn build

@@ -13,3 +13,4 @@ export * from './AppUpdateStore';
 export * from './DevReportStore';
 export * from './VeilleStore';
 export * from './ModelTrialStore';
+export * from './SpeedCheckStore';

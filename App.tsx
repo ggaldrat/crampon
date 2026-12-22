@@ -25,7 +25,6 @@ import {ROUTES} from './src/utils/navigationConstants';
 
 import {
   SidebarContent,
-  ModelsHeaderRight,
   HeaderLeft,
   AppWithMigration,
   DownloadOverlay,
@@ -35,7 +34,7 @@ import {MarkdownProvider} from './src/components/MarkdownView';
 import {AutomationBridge, BenchmarkRunnerScreen} from './src/__automation__';
 import {
   ChatScreen,
-  ModelsScreen,
+  CramponModelScreen,
   SettingsScreen,
   AboutScreen,
 
@@ -141,9 +140,10 @@ const App = observer(() => {
                     */}
                           <Drawer.Screen
                             name={ROUTES.MODELS}
-                            component={gestureHandlerRootHOC(ModelsScreen)}
+                            component={gestureHandlerRootHOC(
+                              CramponModelScreen,
+                            )}
                             options={{
-                              headerRight: () => <ModelsHeaderRight />,
                               headerStyle: styles.headerWithoutDivider,
                               title: currentL10n.screenTitles.models,
                               drawerItemStyle: {display: 'none'},

@@ -12,6 +12,7 @@ import {CopyIcon, GithubIcon} from '../../assets/icons';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
+import {UI_TEXT} from '../../services/commun';
 
 const GithubButtonIcon = ({color}: {color: string}) => (
   <GithubIcon stroke={color} />
@@ -77,6 +78,20 @@ export const AboutScreen: React.FC = () => {
                 )
               </Text>
             </View>
+          </View>
+
+          <View style={styles.section} testID="about-reports">
+            <Text variant="bodyMedium" style={styles.description}>
+              {UI_TEXT.reportsNotice}
+            </Text>
+            <Button
+              mode="text"
+              onPress={() =>
+                Linking.openURL('https://crampon.blandy-studio.com/')
+              }
+              style={styles.actionButton}>
+              {UI_TEXT.updatesNotice}
+            </Button>
           </View>
 
           <View style={styles.section}>

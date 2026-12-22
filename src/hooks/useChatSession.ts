@@ -14,6 +14,7 @@ import {
   ttsStore,
   uiStore,
   devReportStore,
+  speedCheckStore,
 } from '../store';
 import type {GenerationLease} from '../store/generationLease';
 import type {PersistedTurnTimings} from '../utils/completionTypes';
@@ -488,6 +489,12 @@ async function applyEventToStore(
         },
       });
       chatSessionStore.recordCompletionSnapshot(snapshot);
+      // Crampon : contrôle de vitesse commun (propose un modèle plus léger).
+      speedCheckStore?.record(
+        modelStore.activeModelId,
+        timings.predicted_per_second,
+        timings.predicted_n,
+      );
       devReportStore.finishAnswer(
         {
           model: modelStore.activeModelId,

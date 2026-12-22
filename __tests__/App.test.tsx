@@ -61,5 +61,5 @@ it('mounts the app once UIStore hydration completes', () => {
 
   // Splash gone, post-hydration tree mounted (drawer titles present).
   expect(result.queryByTestId('hydration-splash')).toBeNull();
-  expect(result.queryByText('Settings')).not.toBeNull();
+  expect(result.queryByText('About')).not.toBeNull();
 });
