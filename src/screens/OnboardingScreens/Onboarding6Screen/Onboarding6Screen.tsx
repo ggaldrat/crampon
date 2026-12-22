@@ -8,8 +8,8 @@ import React, {
 import {Animated, Easing, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {when} from 'mobx';
-import {Button, ProgressBar, Text} from 'react-native-paper';
-import DeviceInfo from 'react-native-device-info';
+import {ProgressBar, Text} from 'react-native-paper';
+import NativeModelTrialService from '../../../specs/NativeModelTrialService';
 
 import {modelStore, uiStore} from '../../../store';
 import {useTheme} from '../../../hooks';
@@ -19,7 +19,7 @@ import {OnboardingScaffold} from '../components/OnboardingScaffold';
 import {OnboardingContent} from '../components/OnboardingContent';
 import {ItalicAccentTitle} from '../components/ItalicAccentTitle';
 import CramponLogo from '../../../assets/crampon-logo.svg';
-import {bestFor, formatSize, tagline, UI_TEXT} from '../../../services/commun';
+import {tagline, UI_TEXT} from '../../../services/commun';
 import {DownloadErrorDialog} from '../../../components/DownloadErrorDialog';
 import {createStyles} from './styles';
 
@@ -32,9 +32,12 @@ const MIN_DWELL_MS = 700;
 // picking from the bundled rules instead.
 const RULES_WAIT_MS = 12_000;
 
+// How often to look for Wi-Fi while the first download waits for it.
+const WIFI_POLL_MS = 3_000;
+
 type Phase =
   | 'preparing'
-  | 'choose'
+  | 'wifi'
   | 'downloading'
   | 'activating'
   | 'ready'
@@ -107,9 +110,6 @@ export const Onboarding6Screen: React.FC = observer(() => {
     return () => loop.stop();
   }, [pulse]);
 
-  // Crampon (maquette v2) : on montre d'abord le modèle choisi pour le
-  // téléphone, et le téléchargement ne part qu'au bouton « Download ».
-  const [device, setDevice] = useState<{ram?: number; free?: number}>({});
   const prepare = useCallback(async () => {
     setPhase('preparing');
     if (!modelStore.tierPresetIds.length && !RECOMMENDED_MODELS.length) {
@@ -122,20 +122,8 @@ export const Onboarding6Screen: React.FC = observer(() => {
       if (!picked) {
         throw new Error('model registration failed');
       }
-      if (picked.isDownloaded) {
-        await install();
-        return;
-      }
-      // Mémoire et place libre, pour la carte ; jamais bloquant.
-      const safe = (f: () => Promise<number> | number) =>
-        Promise.resolve()
-          .then(f)
-          .catch(() => undefined);
-      Promise.all([
-        safe(() => DeviceInfo.getTotalMemory()),
-        safe(() => DeviceInfo.getFreeDiskStorage()),
-      ]).then(([ram, free]) => setDevice({ram, free}));
-      setPhase('choose');
+      // Crampon : aucun choix (22/12/2026), l'installation part seule.
+      await install();
     } catch {
       setPhase('error');
     }
@@ -151,6 +139,13 @@ export const Onboarding6Screen: React.FC = observer(() => {
         throw new Error('model registration failed');
       }
       if (!picked.isDownloaded) {
+        // Wi-Fi obligatoire pour ce gros fichier (décision du 22/12/2026).
+        if (NativeModelTrialService?.isUnmetered?.() === false) {
+          setPhase('wifi');
+          while (NativeModelTrialService?.isUnmetered?.() === false) {
+            await new Promise(r => setTimeout(r, WIFI_POLL_MS));
+          }
+        }
         setPhase('downloading');
         // Resolves once the native download is *queued*, not once the file
         // is on disk (Android's DownloadManager-style API returns a job id
@@ -208,31 +203,14 @@ export const Onboarding6Screen: React.FC = observer(() => {
     : undefined;
   const progress = downloadingModel?.progress ?? 0;
 
-  const gb = (bytes?: number) =>
-    bytes ? String(Math.round(bytes / 1e9)) : undefined;
-  const deviceLine = [
-    gb(device.ram) && `${gb(device.ram)} GB RAM`,
-    gb(device.free) && `${gb(device.free)} GB free`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  const name = downloadingModel?.name ?? '';
-  const size = downloadingModel?.size ?? 0;
-
-  const title =
-    phase === 'choose' || phase === 'preparing'
-      ? UI_TEXT.appName
-      : phase === 'downloading'
-        ? UI_TEXT.downloading
-        : phase === 'error'
-          ? UI_TEXT.appName
-          : t.screen6.activatingStatus;
+  // Ni nom de modèle ni taille : seulement « Getting ready » (22/12/2026).
+  const title = phase === 'error' ? UI_TEXT.appName : UI_TEXT.gettingReady;
 
   const statusText =
-    phase === 'downloading'
-      ? `${name} · ${Math.round(progress)}%`
-      : phase === 'activating'
-        ? name
+    phase === 'wifi'
+      ? UI_TEXT.waitingWifi
+      : phase === 'downloading'
+        ? `${Math.round(progress)}%`
         : phase === 'ready'
           ? t.screen6.readyStatus
           : tagline('phone');
@@ -243,10 +221,7 @@ export const Onboarding6Screen: React.FC = observer(() => {
         step={6}
         layout="centered"
         illustration={
-          <Animated.View
-            style={
-              phase === 'choose' ? undefined : {transform: [{scale: pulse}]}
-            }>
+          <Animated.View style={{transform: [{scale: pulse}]}}>
             <CramponLogo width={84} height={84} style={styles.logo} />
           </Animated.View>
         }
@@ -256,35 +231,6 @@ export const Onboarding6Screen: React.FC = observer(() => {
             body={
               <View style={styles.statusWrap}>
                 <Text style={styles.status}>{statusText}</Text>
-                {phase === 'choose' && downloadingModel && (
-                  <>
-                    <View style={styles.card} testID="onboarding-model-card">
-                      <Text style={styles.badge}>{bestFor('phone')}</Text>
-                      <View style={styles.cardRow}>
-                        <Text style={styles.modelName}>{name}</Text>
-                        <Text style={styles.modelSize}>{formatSize(size)}</Text>
-                      </View>
-                      {deviceLine ? (
-                        <Text style={styles.deviceLine}>{deviceLine}</Text>
-                      ) : null}
-                    </View>
-                    <Button
-                      mode="contained"
-                      onPress={() => install()}
-                      buttonColor={theme.colors.btnPrimaryBg}
-                      textColor={theme.colors.btnPrimaryText}
-                      style={styles.cta}
-                      testID="onboarding-download">
-                      {UI_TEXT.download}
-                    </Button>
-                    <Text
-                      style={styles.link}
-                      onPress={dismissToChat}
-                      testID="onboarding-other-models">
-                      {UI_TEXT.otherModels}
-                    </Text>
-                  </>
-                )}
                 {phase === 'downloading' && (
                   <>
                     <ProgressBar
@@ -293,13 +239,6 @@ export const Onboarding6Screen: React.FC = observer(() => {
                       color={theme.colors.btnPrimaryBg}
                       style={styles.progressBar}
                     />
-                    {size > 0 && (
-                      <Text style={styles.status}>
-                        {`${((size * progress) / 100 / 1e9).toFixed(1)} / ${(
-                          size / 1e9
-                        ).toFixed(1)} GB`}
-                      </Text>
-                    )}
                   </>
                 )}
               </View>

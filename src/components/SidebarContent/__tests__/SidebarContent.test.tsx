@@ -16,6 +16,7 @@ import {chatSessionStore} from '../../../store';
 const ChatScreen = () => <Text>Chat Screen</Text>;
 const ModelsScreen = () => <Text>Models Screen</Text>;
 const SettingsScreen = () => <Text>Settings Screen</Text>;
+const AboutScreen = () => <Text>About Screen</Text>;
 
 const Drawer = createDrawerNavigator();
 
@@ -29,6 +30,7 @@ const TestNavigator = () => (
       <Drawer.Screen name="Chat" component={ChatScreen} />
       <Drawer.Screen name="Models" component={ModelsScreen} />
       <Drawer.Screen name="Settings" component={SettingsScreen} />
+      <Drawer.Screen name="App Info" component={AboutScreen} />
     </Drawer.Navigator>
   </NavigationContainer>
 );
@@ -54,11 +56,11 @@ describe('SidebarContent Component', () => {
   it('navigates to Chat screen when a session is pressed', async () => {
     const {getByText, queryByText} = render(<TestNavigator />);
 
-    // Navigate to a different page (as the default is chat screen): Model
-    // (Crampon: Settings is hidden since 22/12/2026).
-    fireEvent.press(getByText('Model'));
+    // Navigate to a different page (as the default is chat screen): About
+    // is the only other item (Crampon, 22/12/2026).
+    fireEvent.press(getByText('About'));
     expect(queryByText('Chat Screen')).toBeNull();
-    expect(getByText('Models Screen')).toBeTruthy();
+    expect(getByText('About Screen')).toBeTruthy();
 
     // Pressing a session should navigate to the Chat screen
     fireEvent.press(getByText('Session 1'));
@@ -70,16 +72,17 @@ describe('SidebarContent Component', () => {
   it('navigates to correct screen from drawer items', () => {
     const {getByText, queryByText} = render(<TestNavigator />);
 
-    // Crampon: no Settings item in the drawer.
+    // Crampon: neither Settings nor Model in the drawer.
     expect(queryByText('Settings')).toBeNull();
-    fireEvent.press(getByText('Model'));
-    expect(getByText('Models Screen')).toBeTruthy();
+    expect(queryByText('Model')).toBeNull();
+    fireEvent.press(getByText('About'));
+    expect(getByText('About Screen')).toBeTruthy();
     expect(queryByText('Chat Screen')).toBeNull();
 
     // Ensure the Chat screen is rendered by pressing the 'New chat' drawer item
     fireEvent.press(getByText('New chat'));
     expect(getByText('Chat Screen')).toBeTruthy();
-    expect(queryByText('Models Screen')).toBeNull();
+    expect(queryByText('About Screen')).toBeNull();
   });
 
   describe('Selection Mode', () => {

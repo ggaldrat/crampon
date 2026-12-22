@@ -11,6 +11,12 @@ import type {Model} from '../../../../utils/types';
 
 import {Onboarding6Screen} from '../Onboarding6Screen';
 
+const mockUnmetered = jest.fn(() => true);
+jest.mock('../../../../specs/NativeModelTrialService', () => ({
+  __esModule: true,
+  default: {isUnmetered: () => mockUnmetered()},
+}));
+
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
     navigate: jest.fn(),
@@ -26,18 +32,13 @@ const renderScreen = () =>
     </L10nContext.Provider>,
   );
 
-// Crampon (maquette v2) : la carte du modèle choisi s'affiche d'abord, le
-// téléchargement part au bouton « Download ».
-const renderAndDownload = async () => {
-  const utils = renderScreen();
-  const button = await waitFor(() => utils.getByTestId('onboarding-download'));
-  fireEvent.press(button);
-  return utils;
-};
+// Crampon : aucun choix (22/12/2026), le téléchargement part tout seul.
+const renderAndDownload = async () => renderScreen();
 
-describe('Onboarding6Screen (modèle choisi, puis téléchargement au bouton)', () => {
+describe('Onboarding6Screen (sans choix, téléchargement automatique en Wi-Fi)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUnmetered.mockReturnValue(true);
     runInAction(() => {
       // There is no topic picker; selectedTopic stays null for the life
       // of the app. The screen always resolves the `else` tier list
@@ -98,20 +99,39 @@ describe('Onboarding6Screen (modèle choisi, puis téléchargement au bouton)', 
     );
   });
 
-  it('shows the chosen model and waits for the Download tap', async () => {
+  it('downloads by itself, showing Getting ready and no model name', async () => {
     const recommended = FALLBACK_MODELS.find(m => m.recommended)!;
 
-    const {getByTestId, getByText} = renderScreen();
+    const {getAllByText, queryByText, queryByTestId} = renderScreen();
 
     await waitFor(() => {
-      expect(getByTestId('onboarding-model-card')).toBeTruthy();
+      expect(modelStore.checkSpaceAndDownload).toHaveBeenCalled();
     });
-    expect(getByText('Best for this phone')).toBeTruthy();
-    expect(getByText(recommended.displayName)).toBeTruthy();
-    expect(modelStore.checkSpaceAndDownload).not.toHaveBeenCalled();
+    expect(getAllByText('Getting ready').length).toBeGreaterThan(0);
+    expect(queryByText(recommended.displayName)).toBeNull();
+    expect(queryByTestId('onboarding-download')).toBeNull();
   });
 
-  it('registers the recommended fallback entry and downloads it on tap', async () => {
+  it('waits for Wi-Fi before the first download', async () => {
+    mockUnmetered.mockReturnValue(false);
+
+    const {getByText} = renderScreen();
+
+    await waitFor(() => {
+      expect(getByText('Waiting for Wi-Fi')).toBeTruthy();
+    });
+    expect(modelStore.checkSpaceAndDownload).not.toHaveBeenCalled();
+
+    mockUnmetered.mockReturnValue(true);
+    await waitFor(
+      () => {
+        expect(modelStore.checkSpaceAndDownload).toHaveBeenCalled();
+      },
+      {timeout: 5000},
+    );
+  });
+
+  it('registers the recommended fallback entry and downloads it', async () => {
     const recommended = FALLBACK_MODELS.find(m => m.recommended)!;
 
     await renderAndDownload();

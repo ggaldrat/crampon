@@ -17,7 +17,6 @@ import {
   StarIcon,
   TrashIcon,
   AppInfoIcon,
-  ModelIcon,
 } from '../../assets/icons';
 import {L10nContext} from '../../utils';
 import {t} from '../../locales';
@@ -486,20 +485,7 @@ export const SidebarContent: React.FC<DrawerContentComponentProps> = observer(
               testID="drawer-item-chat"
             />
             {/* Crampon : Model, comme la barre latérale du PC (maquette v2). */}
-            <Drawer.Item
-              label={l10n.components.sidebarContent.menuItems.models}
-              icon={() => (
-                <ModelIcon
-                  width={24}
-                  height={24}
-                  stroke={theme.colors.primary}
-                />
-              )}
-              onPress={() => props.navigation.navigate(ROUTES.MODELS)}
-              style={styles.menuDrawerItem}
-              testID="drawer-item-model"
-            />
-            {/* Crampon : réglages cachés (22/12/2026). */}
+            {/* Crampon : ni choix de modèle ni réglages (22/12/2026). */}
             <Drawer.Item
               label={l10n.components.sidebarContent.menuItems.appInfo}
               icon={() => (

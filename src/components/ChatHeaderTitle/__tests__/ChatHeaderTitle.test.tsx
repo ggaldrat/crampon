@@ -3,7 +3,7 @@ import {render} from '../../../../jest/test-utils';
 import {ChatHeaderTitle} from '../ChatHeaderTitle';
 import {chatSessionStore, modelStore} from '../../../store';
 import {runInAction} from 'mobx';
-import {basicModel, downloadedModel} from '../../../../jest/fixtures/models';
+import {basicModel} from '../../../../jest/fixtures/models';
 
 describe('ChatHeaderTitle', () => {
   beforeEach(() => {
@@ -37,33 +37,14 @@ describe('ChatHeaderTitle', () => {
     expect(getByText('Test Session')).toBeTruthy();
   });
 
-  it('renders model name when active model exists', () => {
+  // Crampon : le modèle n'est plus nommé dans l'en-tête (22/12/2026).
+  it('does not show the model name', () => {
     runInAction(() => {
       modelStore.models = [basicModel];
       modelStore.setActiveModel(basicModel.id);
     });
 
-    const {getByText} = render(<ChatHeaderTitle />);
-    expect(getByText('basic model')).toBeTruthy();
-  });
-
-  it('updates when active model changes', () => {
-    // Initial model
-    runInAction(() => {
-      modelStore.models = [basicModel];
-      modelStore.setActiveModel(basicModel.id);
-    });
-
-    const {getByText, rerender} = render(<ChatHeaderTitle />);
-    expect(getByText('basic model')).toBeTruthy();
-
-    // Change model
-    runInAction(() => {
-      modelStore.models = [downloadedModel];
-      modelStore.setActiveModel(downloadedModel.id);
-    });
-
-    rerender(<ChatHeaderTitle />);
-    expect(getByText('downloaded model')).toBeTruthy();
+    const {queryByText} = render(<ChatHeaderTitle />);
+    expect(queryByText('basic model')).toBeNull();
   });
 });
