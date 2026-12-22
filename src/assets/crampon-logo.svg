@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024"><defs><linearGradient id="glace" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe9f6"/></linearGradient><linearGradient id="nuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16263d"/><stop offset="1" stop-color="#0b1422"/></linearGradient></defs>
+      <rect width="512" height="512" fill="url(#nuit)"/>
+      <!-- tracé dans les coordonnées de la photo (bout à gauche), puis retourné : la chaussure avance vers la droite -->
+      <g transform="translate(256 262) scale(0.94) translate(-262 -176) translate(500 0) scale(-1 1)">
+        <!-- tige -->
+        <path d="M80 256 C58 250 60 214 98 200 C140 178 196 150 230 110 L246 52 Q252 18 280 18 L386 32 Q410 36 410 62 L414 150 Q420 200 426 256 Z" fill="url(#glace)"/>
+        <!-- col rembourré -->
+        <path d="M246 52 Q252 18 280 18 L386 32 Q410 36 410 62 L411 84 Q330 70 242 70 Z" fill="#9fb8cf"/>
+        <!-- languette et laçage -->
+        <path d="M230 110 L246 52 L262 60 Q256 120 210 150 Z" fill="#c9dbec"/>
+        <g stroke="#0f1a2c" stroke-width="6" stroke-linecap="round"><path d="M226 118 l18 10"/><path d="M200 140 l18 10"/><path d="M172 158 l18 10"/><path d="M144 174 l18 10"/></g>
+        <!-- bande de protection basse (pare-pierres) -->
+        <path d="M68 240 Q72 222 94 218 Q260 226 425 232 L426 256 H74 Z" fill="#c9dbec"/>
+        <!-- semelle -->
+        <path d="M76 250 H428 V276 Q428 286 416 286 H110 Q86 286 76 270 Z" fill="#0b1422" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+        <g fill="#ff6a2b" stroke="#ff6a2b" stroke-linejoin="round" stroke-linecap="round">
+          <!-- cadre plaqué sous la semelle, arceau sur le bout, levier au talon -->
+          <path d="M100 292 H414" fill="none" stroke-width="11"/>
+          <path d="M110 292 Q74 290 70 262 Q68 236 92 224" fill="none" stroke-width="8"/>
+          <path d="M414 292 Q434 292 436 274 L438 246" fill="none" stroke-width="8"/>
+          <g stroke-width="3">
+            <!-- pointes avant : en griffe, vers l'avant et le bas -->
+            <path d="M84 282 Q56 286 26 308 Q66 298 108 298 Z"/>
+            <!-- pointes secondaires : sous le bout, vers l'avant -->
+            <path d="M114 292 L140 292 L96 340 Z"/>
+            <!-- pointes verticales -->
+            <path d="M156 290 h26 l-11 48 Z"/><path d="M216 290 h26 l-11 48 Z"/>
+            <path d="M326 290 h26 l-11 48 Z"/><path d="M386 290 h26 l-9 48 Z"/>
+          </g>
+        </g>
+      </g>
+    </svg>

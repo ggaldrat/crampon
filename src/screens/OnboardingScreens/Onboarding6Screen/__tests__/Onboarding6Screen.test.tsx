@@ -26,7 +26,16 @@ const renderScreen = () =>
     </L10nContext.Provider>,
   );
 
-describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)', () => {
+// Crampon (maquette v2) : la carte du modèle choisi s'affiche d'abord, le
+// téléchargement part au bouton « Download ».
+const renderAndDownload = async () => {
+  const utils = renderScreen();
+  const button = await waitFor(() => utils.getByTestId('onboarding-download'));
+  fireEvent.press(button);
+  return utils;
+};
+
+describe('Onboarding6Screen (modèle choisi, puis téléchargement au bouton)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     runInAction(() => {
@@ -89,10 +98,23 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
     );
   });
 
-  it('auto-registers the recommended fallback entry and starts the download without any tap', async () => {
+  it('shows the chosen model and waits for the Download tap', async () => {
     const recommended = FALLBACK_MODELS.find(m => m.recommended)!;
 
-    renderScreen();
+    const {getByTestId, getByText} = renderScreen();
+
+    await waitFor(() => {
+      expect(getByTestId('onboarding-model-card')).toBeTruthy();
+    });
+    expect(getByText('Best for this phone')).toBeTruthy();
+    expect(getByText(recommended.displayName)).toBeTruthy();
+    expect(modelStore.checkSpaceAndDownload).not.toHaveBeenCalled();
+  });
+
+  it('registers the recommended fallback entry and downloads it on tap', async () => {
+    const recommended = FALLBACK_MODELS.find(m => m.recommended)!;
+
+    await renderAndDownload();
 
     await waitFor(() => {
       expect(modelStore.registerOnboardingModel).toHaveBeenCalledWith(
@@ -116,7 +138,7 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
       modelStore.tierPresetIds = [preset.id, 'other/repo/file.gguf'];
     });
 
-    renderScreen();
+    await renderAndDownload();
 
     await waitFor(() => {
       expect(uiStore.completeOnboarding).toHaveBeenCalledWith({
@@ -129,7 +151,7 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
   });
 
   it('loads the model into memory (selectModel) before completing onboarding, not just downloads it', async () => {
-    renderScreen();
+    await renderAndDownload();
 
     await waitFor(() => {
       expect(uiStore.completeOnboarding).toHaveBeenCalled();
@@ -148,7 +170,7 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
       new Error('network down'),
     );
 
-    const {getByText} = renderScreen();
+    const {getByText} = await renderAndDownload();
 
     await waitFor(() => {
       expect(modelStore.checkSpaceAndDownload).toHaveBeenCalledTimes(1);
@@ -185,7 +207,7 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
       },
     );
 
-    const {getByText} = renderScreen();
+    const {getByText} = await renderAndDownload();
 
     await waitFor(() => {
       expect(

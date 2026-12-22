@@ -8,7 +8,8 @@ import React, {
 import {Animated, Easing, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {when} from 'mobx';
-import {ProgressBar, Text} from 'react-native-paper';
+import {Button, ProgressBar, Text} from 'react-native-paper';
+import DeviceInfo from 'react-native-device-info';
 
 import {modelStore, uiStore} from '../../../store';
 import {useTheme} from '../../../hooks';
@@ -17,7 +18,8 @@ import {FALLBACK_MODELS} from '../../../store/onboarding/fallbackModels';
 import {OnboardingScaffold} from '../components/OnboardingScaffold';
 import {OnboardingContent} from '../components/OnboardingContent';
 import {ItalicAccentTitle} from '../components/ItalicAccentTitle';
-import {PipMascot} from '../illustrations/PipMascot';
+import CramponLogo from '../../../assets/crampon-logo.svg';
+import {bestFor, formatSize, tagline, UI_TEXT} from '../../../services/commun';
 import {DownloadErrorDialog} from '../../../components/DownloadErrorDialog';
 import {createStyles} from './styles';
 
@@ -30,7 +32,13 @@ const MIN_DWELL_MS = 700;
 // picking from the bundled rules instead.
 const RULES_WAIT_MS = 12_000;
 
-type Phase = 'preparing' | 'downloading' | 'activating' | 'ready' | 'error';
+type Phase =
+  | 'preparing'
+  | 'choose'
+  | 'downloading'
+  | 'activating'
+  | 'ready'
+  | 'error';
 
 // General-purpose models, fallback only: the device tier's first rule
 // preset is preferred (see pickModel).
@@ -99,7 +107,10 @@ export const Onboarding6Screen: React.FC = observer(() => {
     return () => loop.stop();
   }, [pulse]);
 
-  const run = useCallback(async () => {
+  // Crampon (maquette v2) : on montre d'abord le modèle choisi pour le
+  // téléphone, et le téléchargement ne part qu'au bouton « Download ».
+  const [device, setDevice] = useState<{ram?: number; free?: number}>({});
+  const prepare = useCallback(async () => {
     setPhase('preparing');
     if (!modelStore.tierPresetIds.length && !RECOMMENDED_MODELS.length) {
       uiStore.completeOnboarding({topic: null, modelId: null});
@@ -108,6 +119,34 @@ export const Onboarding6Screen: React.FC = observer(() => {
     try {
       const picked = await pickModel();
       pickedIdRef.current = picked?.id;
+      if (!picked) {
+        throw new Error('model registration failed');
+      }
+      if (picked.isDownloaded) {
+        await install();
+        return;
+      }
+      // Mémoire et place libre, pour la carte ; jamais bloquant.
+      const safe = (f: () => Promise<number> | number) =>
+        Promise.resolve()
+          .then(f)
+          .catch(() => undefined);
+      Promise.all([
+        safe(() => DeviceInfo.getTotalMemory()),
+        safe(() => DeviceInfo.getFreeDiskStorage()),
+      ]).then(([ram, free]) => setDevice({ram, free}));
+      setPhase('choose');
+    } catch {
+      setPhase('error');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const install = useCallback(async () => {
+    const picked = pickedIdRef.current
+      ? modelStore.models.find(m => m.id === pickedIdRef.current)
+      : undefined;
+    try {
       if (!picked) {
         throw new Error('model registration failed');
       }
@@ -147,13 +186,17 @@ export const Onboarding6Screen: React.FC = observer(() => {
       return;
     }
     startedRef.current = true;
-    run();
-  }, [run]);
+    prepare();
+  }, [prepare]);
 
   const retry = useCallback(() => {
     modelStore.clearDownloadError();
-    run();
-  }, [run]);
+    if (pickedIdRef.current) {
+      install();
+    } else {
+      prepare();
+    }
+  }, [prepare, install]);
 
   const dismissToChat = useCallback(() => {
     modelStore.clearDownloadError();
@@ -165,17 +208,34 @@ export const Onboarding6Screen: React.FC = observer(() => {
     : undefined;
   const progress = downloadingModel?.progress ?? 0;
 
+  const gb = (bytes?: number) =>
+    bytes ? String(Math.round(bytes / 1e9)) : undefined;
+  const deviceLine = [
+    gb(device.ram) && `${gb(device.ram)} GB RAM`,
+    gb(device.free) && `${gb(device.free)} GB free`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const name = downloadingModel?.name ?? '';
+  const size = downloadingModel?.size ?? 0;
+
+  const title =
+    phase === 'choose' || phase === 'preparing'
+      ? UI_TEXT.appName
+      : phase === 'downloading'
+        ? UI_TEXT.downloading
+        : phase === 'error'
+          ? UI_TEXT.appName
+          : t.screen6.activatingStatus;
+
   const statusText =
     phase === 'downloading'
-      ? t.screen6.downloadingStatus.replace(
-          '{{progress}}',
-          String(Math.round(progress)),
-        )
+      ? `${name} · ${Math.round(progress)}%`
       : phase === 'activating'
-        ? t.screen6.activatingStatus
+        ? name
         : phase === 'ready'
           ? t.screen6.readyStatus
-          : t.screen6.preparingStatus;
+          : tagline('phone');
 
   return (
     <>
@@ -183,28 +243,64 @@ export const Onboarding6Screen: React.FC = observer(() => {
         step={6}
         layout="centered"
         illustration={
-          <Animated.View style={{transform: [{scale: pulse}]}}>
-            <PipMascot width={88} />
+          <Animated.View
+            style={
+              phase === 'choose' ? undefined : {transform: [{scale: pulse}]}
+            }>
+            <CramponLogo width={84} height={84} style={styles.logo} />
           </Animated.View>
         }
         content={
           <OnboardingContent
-            title={
-              <ItalicAccentTitle
-                title={t.screen6.loadingTitle}
-                align="center"
-              />
-            }
+            title={<ItalicAccentTitle title={title} align="center" />}
             body={
               <View style={styles.statusWrap}>
                 <Text style={styles.status}>{statusText}</Text>
+                {phase === 'choose' && downloadingModel && (
+                  <>
+                    <View style={styles.card} testID="onboarding-model-card">
+                      <Text style={styles.badge}>{bestFor('phone')}</Text>
+                      <View style={styles.cardRow}>
+                        <Text style={styles.modelName}>{name}</Text>
+                        <Text style={styles.modelSize}>{formatSize(size)}</Text>
+                      </View>
+                      {deviceLine ? (
+                        <Text style={styles.deviceLine}>{deviceLine}</Text>
+                      ) : null}
+                    </View>
+                    <Button
+                      mode="contained"
+                      onPress={() => install()}
+                      buttonColor={theme.colors.btnPrimaryBg}
+                      textColor={theme.colors.btnPrimaryText}
+                      style={styles.cta}
+                      testID="onboarding-download">
+                      {UI_TEXT.download}
+                    </Button>
+                    <Text
+                      style={styles.link}
+                      onPress={dismissToChat}
+                      testID="onboarding-other-models">
+                      {UI_TEXT.otherModels}
+                    </Text>
+                  </>
+                )}
                 {phase === 'downloading' && (
-                  <ProgressBar
-                    testID="onboarding-download-progress"
-                    progress={progress / 100}
-                    color={theme.colors.tertiary}
-                    style={styles.progressBar}
-                  />
+                  <>
+                    <ProgressBar
+                      testID="onboarding-download-progress"
+                      progress={progress / 100}
+                      color={theme.colors.btnPrimaryBg}
+                      style={styles.progressBar}
+                    />
+                    {size > 0 && (
+                      <Text style={styles.status}>
+                        {`${((size * progress) / 100 / 1e9).toFixed(1)} / ${(
+                          size / 1e9
+                        ).toFixed(1)} GB`}
+                      </Text>
+                    )}
+                  </>
                 )}
               </View>
             }
