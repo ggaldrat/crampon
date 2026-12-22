@@ -1,4 +1,8 @@
-import {deviceClockNote as commonClockNote, runDatetime, TOOL_SPECS} from '../commun';
+import {
+  deviceClockNote as commonClockNote,
+  runDatetime,
+  TOOL_SPECS,
+} from '../commun';
 
 import {TalentEngine, TalentResult, ToolDefinition} from './types';
 

@@ -142,8 +142,12 @@ describe('CalculateEngine', () => {
 
   // Crampon (code commun) : log est décimal (comme à l'école), ln naturel.
   it('evaluates log/ln functions', async () => {
-    expect((await engine.execute({expression: 'ln(E)'})).summary).toMatch(/ln\(E\) = 1/);
-    expect((await engine.execute({expression: 'log(100)'})).summary).toMatch(/log\(100\) = 2/);
+    expect((await engine.execute({expression: 'ln(E)'})).summary).toMatch(
+      /ln\(E\) = 1/,
+    );
+    expect((await engine.execute({expression: 'log(100)'})).summary).toMatch(
+      /log\(100\) = 2/,
+    );
   });
 
   // SEC-2: expr-eval defaults `allowMemberAccess: true`, which exposes
