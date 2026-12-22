@@ -86,16 +86,11 @@ describe('CalculateEngine', () => {
 
   // --- Additional edge cases ---
 
-  it('handles division by zero (returns Infinity)', async () => {
-    const result = await engine.execute({expression: '1 / 0'});
-    expect(result.type).toBe('text');
-    expect(result.summary).toBe('1 / 0 = Infinity');
-  });
-
-  it('handles negative division by zero', async () => {
-    const result = await engine.execute({expression: '-1 / 0'});
-    expect(result.type).toBe('text');
-    expect(result.summary).toBe('-1 / 0 = -Infinity');
+  // Crampon (code commun) : une division par zéro est une erreur, pas « Infinity »
+  // qu'un petit modèle recopierait comme un résultat.
+  it('refuses a division by zero', async () => {
+    expect((await engine.execute({expression: '1 / 0'})).type).toBe('error');
+    expect((await engine.execute({expression: '-1 / 0'})).type).toBe('error');
   });
 
   it('handles very large numbers without crash', async () => {
@@ -145,10 +140,10 @@ describe('CalculateEngine', () => {
     expect(result.summary).toBe('3 - 10 = -7');
   });
 
+  // Crampon (code commun) : log est décimal (comme à l'école), ln naturel.
   it('evaluates log/ln functions', async () => {
-    const result = await engine.execute({expression: 'log(E)'});
-    expect(result.type).toBe('text');
-    expect(result.summary).toMatch(/log\(E\) = 1/);
+    expect((await engine.execute({expression: 'ln(E)'})).summary).toMatch(/ln\(E\) = 1/);
+    expect((await engine.execute({expression: 'log(100)'})).summary).toMatch(/log\(100\) = 2/);
   });
 
   // SEC-2: expr-eval defaults `allowMemberAccess: true`, which exposes

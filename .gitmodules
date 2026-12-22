@@ -1,0 +1,3 @@
+[submodule "crampon-commun"]
+	path = crampon-commun
+	url = /data/crampon-build/commun

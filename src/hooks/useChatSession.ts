@@ -42,14 +42,15 @@ import {
   CompletionResultSnapshot,
 } from '../utils/completionTypes';
 import {
-  asksDateOrTime,
   collectSystemPromptFragments,
   deriveToolSchemas,
-  deviceClockNote,
   seedReadUrlAllowlist,
-  selectTalents,
   talentRegistry,
 } from '../services/talents';
+import {prepareTurn} from '../services/commun';
+import {phoneFetchJson} from '../services/talents/WikipediaEngine';
+import {allowReadUrls} from '../services/talents/readUrlAllowlist';
+import {getDeviceLocale} from '../services/tts/engines/system/voices';
 import type {ToolDefinition} from '../services/talents/types';
 import {
   agentStateReducer,
@@ -143,20 +144,29 @@ const prepareCompletion = async ({
     });
   }
 
-  // Only the tools likely useful for this question are shown to the model
-  // (see services/talents/router.ts).
-  const talentNames = selectTalents(message.text);
+  // Crampon (code commun, crampon-commun/src/turn.ts) : seuls les outils
+  // utiles sont montrés au modèle, et ce que le tri reconnaît à coup sûr est
+  // servi d'office (horloge, heure d'un lieu connu, extrait Wikipédia) : un
+  // petit modèle voit souvent l'outil sans l'appeler.
+  const now = new Date();
+  const plan = await prepareTurn(message.text, {
+    device: 'phone',
+    now,
+    locale: getDeviceLocale(),
+    fetchJson: phoneFetchJson,
+  });
+  allowReadUrls(plan.links);
+  const talentNames = plan.tools;
   const tools: ToolDefinition[] = deriveToolSchemas(talentNames);
 
   // Talent-contributed system-prompt fragments. Kept on
   // the initial messages array so they persist across every follow-up tool turn.
-  const now = new Date();
   const systemPromptFragments = [
     ...collectSystemPromptFragments(talentNames, {
       now,
       maxToolTurns: DEFAULT_MAX_TURNS,
     }),
-    ...(asksDateOrTime(message.text) ? [deviceClockNote(now)] : []),
+    ...plan.notes,
     deviceLanguageNote(),
   ];
 
