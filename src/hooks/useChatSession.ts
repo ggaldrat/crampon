@@ -47,7 +47,7 @@ import {
   seedReadUrlAllowlist,
   talentRegistry,
 } from '../services/talents';
-import {prepareTurn} from '../services/commun';
+import {prepareTurn, type ServedTool} from '../services/commun';
 import {phoneFetchJson} from '../services/talents/WikipediaEngine';
 import {allowReadUrls} from '../services/talents/readUrlAllowlist';
 import {getDeviceLocale} from '../services/tts/engines/system/voices';
@@ -252,7 +252,7 @@ const prepareCompletion = async ({
     sessionId: chatSessionStore.activeSessionId!,
   };
 
-  return {cleanCompletionParams, messageInfo};
+  return {cleanCompletionParams, messageInfo, served: plan.served};
 };
 
 // Per-run TTS streaming state. The runner emits CUMULATIVE content/
@@ -315,6 +315,8 @@ async function applyEventToStore(
     messageId: string;
     sessionId: string;
     completionStartTime: number;
+    sentAt?: number;
+    served?: ServedTool[];
     timeToFirstTokenMs: {value: number | null};
     hasImages: boolean;
     isMultimodalEnabled: boolean;
@@ -472,12 +474,14 @@ async function applyEventToStore(
       const timings: PersistedTurnTimings = {
         ...(finalResult.timings ?? {}),
         time_to_first_token_ms: ctx.timeToFirstTokenMs.value,
+        reply_ms: Date.now() - (ctx.sentAt ?? ctx.completionStartTime),
         ...draftTimings,
       };
       await chatSessionStore.updateMessage(ctx.messageId, ctx.sessionId, {
         metadata: {
           timings,
           copyable: true,
+          ...(ctx.served?.length ? {cramponServed: ctx.served} : {}),
           multimodal: ctx.hasImages && ctx.isMultimodalEnabled,
           completionResult: snapshot,
           ...(event.result.hitMaxTurns ? {hitMaxTurns: true} : {}),
@@ -657,6 +661,9 @@ export const useChatSession = (
     lease: GenerationLease,
     runUi: {stop: () => void; isStopped: () => boolean},
   ): Promise<UndoneSend | undefined> => {
+    // Crampon : l'attente vue par l'utilisateur part de l'envoi (recherche
+    // d'office et lecture de l'invite comprises), comme sur le PC.
+    const sentAt = Date.now();
     const engine = lease.engine;
     const contextId = modelStore.contextId;
     if (!contextId) {
@@ -705,17 +712,18 @@ export const useChatSession = (
       model: modelStore.activeModel,
     });
 
-    const {cleanCompletionParams, messageInfo} = await prepareCompletion({
-      imageUris: imageUris || [],
-      message,
-      systemMessages,
-      contextId,
-      assistant,
-      conversationIdRef: conversationIdRef.current,
-      isMultimodalEnabled,
-      l10n,
-      currentMessages,
-    });
+    const {cleanCompletionParams, messageInfo, served} =
+      await prepareCompletion({
+        imageUris: imageUris || [],
+        message,
+        systemMessages,
+        contextId,
+        assistant,
+        conversationIdRef: conversationIdRef.current,
+        isMultimodalEnabled,
+        l10n,
+        currentMessages,
+      });
 
     currentMessageInfo.current = messageInfo;
     devReportStore.startAnswer(message.text);
@@ -849,6 +857,8 @@ export const useChatSession = (
           messageId: messageInfo.id,
           sessionId: messageInfo.sessionId,
           completionStartTime,
+          sentAt,
+          served,
           timeToFirstTokenMs,
           hasImages,
           isMultimodalEnabled,

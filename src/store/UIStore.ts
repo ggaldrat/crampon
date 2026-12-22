@@ -153,10 +153,11 @@ export class UIStore {
       this._language = language;
     });
   }
-  get language() {
-    // If the language is not in l10n, return 'en'
-    // This can happen when the app removes a language from l10n
-    return this._language in l10n ? this._language : 'en';
+  get language(): AvailableLanguage {
+    // Crampon : l'interface est en anglais seulement, aux textes courts de la
+    // charte commune (décision du 22/12/2026). Le modèle répond toujours dans
+    // la langue de la question.
+    return 'en';
   }
 
   get l10n() {

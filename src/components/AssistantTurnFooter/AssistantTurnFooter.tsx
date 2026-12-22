@@ -16,6 +16,7 @@ import {chatSessionStore} from '../../store';
 import {L10nContext} from '../../utils';
 import {derivedText} from '../../utils/chat';
 import {MessageType} from '../../utils/types';
+import {formatReplyMeta} from '../../services/commun';
 
 const hapticOptions = {
   enableVibrateFallback: true,
@@ -30,8 +31,12 @@ export const AssistantTurnFooter: React.FC<AssistantTurnFooterProps> = observer(
   ({message}) => {
     const theme = useTheme();
     const l10n = useContext(L10nContext);
-    const {copyable, interrupted, truncationLikely, completionResult} =
+    const {copyable, interrupted, truncationLikely, completionResult, timings} =
       message.metadata || {};
+    // Crampon : « 48 s · 5 tok/s », comme sur le PC (crampon-commun/src/ui.ts).
+    const replyMeta = timings
+      ? formatReplyMeta(timings.reply_ms, timings.predicted_per_second)
+      : '';
 
     if (!copyable && !interrupted) {
       return null;
@@ -67,6 +72,11 @@ export const AssistantTurnFooter: React.FC<AssistantTurnFooterProps> = observer(
             />
           </TouchableOpacity>
         )}
+        {replyMeta ? (
+          <Text style={componentStyles.timing} testID="footer-reply-meta">
+            {replyMeta}
+          </Text>
+        ) : null}
         {interrupted ? (
           <Text
             style={componentStyles.interruptedStatus}

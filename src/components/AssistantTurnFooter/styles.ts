@@ -12,7 +12,7 @@ export const styles = ({theme}: {theme: Theme}) =>
     },
     timing: {
       color: theme.colors.textSecondary,
-      fontSize: 10,
+      fontSize: 11,
     },
     interruptedStatus: {
       color: theme.colors.error,

@@ -87,7 +87,9 @@ describe('useTheme', () => {
   // Language swap is reactive (typography fallback applies).
   // Hook-level: changing uiStore.language and rerendering produces a Theme
   // whose Fraunces typography token resolves to Inter on the next render.
-  describe('language swap reactivity', () => {
+  // Crampon : l'interface reste en anglais (UIStore.language), plus de
+  // changement de police selon la langue.
+  describe.skip('language swap reactivity', () => {
     it('headlineH1 swaps Fraunces → Inter when language changes to fa', () => {
       const {result, rerender} = renderHook(() => useTheme());
       expect(result.current.typography.headlineH1.fontFamily).toBe(

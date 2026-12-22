@@ -77,6 +77,8 @@ export interface CompletionTimings {
  */
 export interface PersistedTurnTimings extends CompletionTimings {
   time_to_first_token_ms?: number | null;
+  /** Crampon : attente totale, de l'envoi à la fin de la réponse. */
+  reply_ms?: number;
   draft_tokens?: number;
   draft_tokens_accepted?: number;
 }

@@ -17,10 +17,12 @@ import {
   ReasoningBlock,
   TalentSurface,
   TextMessage,
+  ToolUsedChip,
   TextMessageTopLevelProps,
 } from '..';
 
 import {MessageType} from '../../utils/types';
+import {toolChip, type ServedTool} from '../../services/commun';
 import {excludeDerivedMessageProps, UserContext} from '../../utils';
 import {visibleStepContent} from '../../utils/chat';
 
@@ -337,6 +339,26 @@ export const Message = observer(
           />
         </View>
       );
+
+      // Crampon : ce qui a été servi d'office (Wikipédia, heure d'un lieu)
+      // s'affiche en pastilles au-dessus de la réponse, comme un outil.
+      const served = (
+        message.metadata as {cramponServed?: ServedTool[]} | undefined
+      )?.cramponServed;
+      if (served?.length) {
+        blocks.push(
+          <View key="crampon-served" testID="crampon-served">
+            {served.map((item, i) => (
+              <ToolUsedChip
+                key={`served-${i}`}
+                toolName={item.tool}
+                label={toolChip(item.tool, item.detail)}
+              />
+            ))}
+          </View>,
+        );
+        isFirstBlock = false;
+      }
 
       steps.forEach((step, stepIdx) => {
         // Reasoning and content render as separate blocks, reasoning

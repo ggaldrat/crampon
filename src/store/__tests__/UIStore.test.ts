@@ -63,9 +63,9 @@ describe('UIStore', () => {
       expect(uiStore.language).toBe('en');
     });
 
-    it('should set language correctly', () => {
+    it('Crampon : reste en anglais même si une autre langue est enregistrée', () => {
       uiStore.setLanguage('ja');
-      expect(uiStore.language).toBe('ja');
+      expect(uiStore.language).toBe('en');
     });
 
     it('should fall back to en for unknown language', () => {
@@ -75,9 +75,9 @@ describe('UIStore', () => {
       expect(uiStore.language).toBe('en');
     });
 
-    it('should return correct l10n translations for selected language', () => {
+    it('Crampon : les textes restent en anglais', () => {
       uiStore.setLanguage('ja');
-      expect(uiStore.l10n).toBe(l10n.ja);
+      expect(uiStore.l10n).toBe(l10n.en);
     });
 
     it('should return en translations when language is en', () => {

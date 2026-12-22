@@ -6,6 +6,20 @@ import {AgentStep} from '../../utils/types';
 import {ToolErrorBlock} from '../ToolErrorBlock';
 import {ToolMetricsFooter} from '../ToolMetricsFooter';
 import {ToolUsedChip} from '../ToolUsedChip';
+import {toolCallChip, type ToolName} from '../../services/commun';
+
+const CRAMPON_TOOLS = new Set(['calculate', 'datetime', 'wikipedia']);
+
+const parseArgs = (raw: unknown): Record<string, unknown> | undefined => {
+  if (raw && typeof raw === 'object') {
+    return raw as Record<string, unknown>;
+  }
+  try {
+    return typeof raw === 'string' ? JSON.parse(raw) : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 interface TalentSurfaceProps {
   /**
@@ -83,9 +97,17 @@ export const TalentSurface: React.FC<TalentSurfaceProps> = ({step}) => {
     // 3. No registered UI (or renderResult returned null) — subtle
     //    "used X" chip so the user still sees the tool was invoked.
     //    The chip carries metrics inline (same line) when present.
+    // Crampon : pastille de la charte commune (« Calculator · 80 * 15% = 12 »).
+    const label = CRAMPON_TOOLS.has(name)
+      ? toolCallChip(
+          name as ToolName,
+          parseArgs(call.function?.arguments),
+          outcome.result.summary,
+        )
+      : undefined;
     rendered.push(
       <React.Fragment key={call.id}>
-        <ToolUsedChip toolName={name} metrics={call.metrics} />
+        <ToolUsedChip toolName={name} metrics={call.metrics} label={label} />
       </React.Fragment>,
     );
   }

@@ -1,3 +1,4 @@
+import {THEMES} from '../../../services/commun';
 /**
  * Tests for the design-token typography surface.
  *
@@ -120,12 +121,12 @@ describe('typography tokens', () => {
   describe('mode resolution', () => {
     it('resolveTokens("light") returns lightColors bound', () => {
       const t = resolveTokens('light');
-      expect(t.colors.background).toBe('#ffffff');
+      expect(t.colors.background).toBe(THEMES.light.background);
     });
 
     it('resolveTokens("dark") returns darkColors bound', () => {
       const t = resolveTokens('dark');
-      expect(t.colors.background).toBe('#000000');
+      expect(t.colors.background).toBe(THEMES.dark.background);
     });
 
     it('typography binding is shared across modes (locale swap is in builder)', () => {

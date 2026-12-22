@@ -77,8 +77,8 @@ describe('SidebarContent Component', () => {
     expect(getByText('Settings Screen')).toBeTruthy();
     expect(queryByText('Chat Screen')).toBeNull();
 
-    // Ensure the Chat screen is rendered by pressing the 'Chat' drawer item
-    fireEvent.press(getByText('Chat'));
+    // Ensure the Chat screen is rendered by pressing the 'New chat' drawer item
+    fireEvent.press(getByText('New chat'));
     expect(getByText('Chat Screen')).toBeTruthy();
     expect(queryByText('Settings Screen')).toBeNull();
   });
