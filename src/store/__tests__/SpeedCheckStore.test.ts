@@ -108,6 +108,28 @@ describe('SpeedCheckStore (essai 12)', () => {
     });
   });
 
+  it('télécharge un modèle qui répond directement si rien d’autre n’est là', async () => {
+    const s = new SpeedCheckStore();
+    runInAction(() => {
+      mockModels.models = [model(THINKING, 800), model(QWEN, 1100, false)];
+      mockModels.tierPresetIds = [THINKING, QWEN];
+      mockModels.activeModel = mockModels.models[0];
+    });
+    await s.restoreFromThinking();
+    expect(mockModels.checkSpaceAndDownload).toHaveBeenCalledWith(QWEN);
+    expect(mockReport).toHaveBeenCalledWith('speed_restore', {
+      from: THINKING,
+      model: QWEN,
+    }); // Une fois téléchargé, il devient le modèle actif.
+    runInAction(() => {
+      mockModels.models[1].isDownloaded = true;
+    });
+    await new Promise(r => setTimeout(r, 0));
+    expect(mockModels.selectModel).toHaveBeenCalledWith(
+      expect.objectContaining({id: QWEN}),
+    );
+  });
+
   it('ne change rien sur un modèle qui répond directement', async () => {
     const s = new SpeedCheckStore();
     runInAction(() => {

@@ -75,6 +75,14 @@ export class SpeedCheckStore {
       usable.find(m => this.speeds[m.id]?.length) ??
       usable[0];
     if (!back) {
+      // Rien d'autre sur le téléphone : le premier modèle de la gamme qui
+      // répond directement, téléchargé en Wi-Fi (installation neuve).
+      const first = modelStore.tierPresetIds.find(id => !isThinkingModel(id));
+      if (first) {
+        devReportStore.report('speed_restore', {from: active.id, model: first});
+        this.pending = first;
+        this.trySwitch();
+      }
       return;
     }
     await modelStore.selectModel(back);
