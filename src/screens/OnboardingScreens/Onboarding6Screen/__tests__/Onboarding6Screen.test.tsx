@@ -190,8 +190,12 @@ describe('Onboarding6Screen (sans choix, téléchargement automatique en Wi-Fi)'
     await renderAndDownload();
 
     await waitFor(() => {
-      expect(modelStore.checkSpaceAndDownload).toHaveBeenCalledWith(preset.id);
+      expect(uiStore.completeOnboarding).toHaveBeenCalledWith({
+        topic: null,
+        modelId: preset.id,
+      });
     });
+    expect(modelStore.checkSpaceAndDownload).toHaveBeenCalledWith(preset.id);
   });
 
   it('loads the model into memory (selectModel) before completing onboarding, not just downloads it', async () => {
