@@ -29,7 +29,8 @@ export const createStyles = ({theme}: {theme: Theme}) =>
     controlBar: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'space-between',
+      // Crampon : seul le bouton d'envoi reste, à droite comme sur le PC.
+      justifyContent: 'flex-end',
       paddingHorizontal: 24,
       paddingVertical: 10,
       minHeight: 36,
