@@ -14,7 +14,6 @@ import {
 import {useChatSession} from '../useChatSession';
 import {
   CRAMPON_SYSTEM_PROMPT,
-  deviceLanguageNote,
 } from '../../utils/systemPromptResolver';
 
 import {
@@ -603,7 +602,7 @@ describe('useChatSession', () => {
       );
       expect(systemMessages).toHaveLength(1);
       expect(systemMessages[0].content).toBe(
-        `${CRAMPON_SYSTEM_PROMPT}\n\n${deviceLanguageNote()}`,
+        `${CRAMPON_SYSTEM_PROMPT}\n\nThe question is in English: answer in English.`,
       );
     },
   );
@@ -632,7 +631,7 @@ describe('useChatSession', () => {
     );
     expect(systemMessages).toHaveLength(1);
     expect(systemMessages[0].content).toBe(
-      `${CRAMPON_SYSTEM_PROMPT}\n\n${deviceLanguageNote()}`,
+      `${CRAMPON_SYSTEM_PROMPT}\n\nThe question is in English: answer in English.`,
     );
   });
 

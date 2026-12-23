@@ -1,8 +1,13 @@
-import {makeAutoObservable, when} from 'mobx';
+import {makeAutoObservable, runInAction, when} from 'mobx';
 import {makePersistable} from 'mobx-persist-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import {addSpeedSample, MIN_SPEED, tooSlow} from '../services/commun';
+import {
+  addSpeedSample,
+  isThinkingModel,
+  MIN_SPEED,
+  tooSlow,
+} from '../services/commun';
 import NativeModelTrialService from '../specs/NativeModelTrialService';
 import {devReportStore} from './DevReportStore';
 import {modelStore} from './ModelStore';
@@ -27,21 +32,58 @@ export class SpeedCheckStore {
         storage: AsyncStorage,
       }),
     ).catch(() => {});
+    // Essai 12 : un téléphone resté sur un modèle « Thinking » revient au
+    // modèle qu'il utilisait avant, s'il est encore là.
+    when(
+      () => modelStore.launchReloadSettled,
+      () => {
+        this.restoreFromThinking().catch(() => {});
+      },
+    );
   }
 
-  /** The next model of the tier after this one, if any. */
+  /**
+   * The next lighter model of the tier, never a "Thinking" one (its raw
+   * reasoning shows in the chat, essai 12).
+   */
   lighterThan(modelId: string) {
     const ids = modelStore.tierPresetIds;
     const index = ids.indexOf(modelId);
-    const next = index >= 0 ? ids[index + 1] : ids[0];
-    return next && next !== modelId
-      ? modelStore.models.find(m => m.id === next)
-      : undefined;
+    const current = modelStore.models.find(m => m.id === modelId);
+    const after = index >= 0 ? ids.slice(index + 1) : ids;
+    return after
+      .filter(id => id !== modelId && !isThinkingModel(id))
+      .map(id => modelStore.models.find(m => m.id === id))
+      .find(m => !!m && !(current?.size && m.size && m.size >= current.size));
+  }
+
+  /** Leaves a "Thinking" model for a downloaded one that answers directly. */
+  async restoreFromThinking() {
+    const active = modelStore.activeModel ?? modelStore.lastUsedModel;
+    if (!active || !isThinkingModel(active.id)) {
+      return;
+    }
+    const usable = modelStore.models.filter(
+      m => m.isDownloaded && m.id !== active.id && !isThinkingModel(m.id),
+    );
+    // Préférence : le modèle quitté pour lenteur, puis un modèle déjà mesuré.
+    const back =
+      [...this.offered]
+        .reverse()
+        .map(id => usable.find(m => m.id === id))
+        .find(Boolean) ??
+      usable.find(m => this.speeds[m.id]?.length) ??
+      usable[0];
+    if (!back) {
+      return;
+    }
+    await modelStore.selectModel(back);
+    devReportStore.report('speed_restore', {from: active.id, model: back.id});
   }
 
   record(modelId: string | undefined, tps?: number, tokens?: number) {
     this.trySwitch();
-    if (!modelId || this.offered.includes(modelId)) {
+    if (!modelId) {
       return;
     }
     const before = this.speeds[modelId] ?? [];
@@ -49,7 +91,14 @@ export class SpeedCheckStore {
     if (list === before) {
       return;
     }
-    this.speeds = {...this.speeds, [modelId]: list};
+    // La vitesse est toujours notée (About l'affiche) ; un modèle déjà jugé
+    // lent ne déclenche pas un second changement.
+    runInAction(() => {
+      this.speeds = {...this.speeds, [modelId]: list};
+    });
+    if (this.offered.includes(modelId)) {
+      return;
+    }
     const median = tooSlow(list, MIN_SPEED.phone);
     if (median === null) {
       return;

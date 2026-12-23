@@ -29,7 +29,6 @@ import {
 import {routerFailureMessage} from '../utils/routerCopy';
 import {
   assembleMessages,
-  deviceLanguageNote,
   resolveSystemMessages,
 } from '../utils/systemPromptResolver';
 import {convertToChatMessages, removeThinkingParts} from '../utils/chat';
@@ -167,8 +166,8 @@ const prepareCompletion = async ({
       now,
       maxToolTurns: DEFAULT_MAX_TURNS,
     }),
+    // Les notes finissent par la langue de la question (crampon-commun).
     ...plan.notes,
-    deviceLanguageNote(),
   ];
 
   const messages = assembleMessages(systemMessages, systemPromptFragments, [
@@ -495,9 +494,17 @@ async function applyEventToStore(
         timings.predicted_per_second,
         timings.predicted_n,
       );
+      // Crampon : ce qui a été servi d'office (Wikipédia, heure) compte comme
+      // outil dans le rapport, comme sur le PC.
+      for (const s of ctx.served ?? []) {
+        devReportStore.noteTool(s.tool, true);
+      }
       devReportStore.finishAnswer(
         {
           model: modelStore.activeModelId,
+          wikipedia: (ctx.served ?? [])
+            .filter(s => s.tool === 'wikipedia')
+            .map(s => s.detail),
           tokensPerSecond: timings.predicted_per_second,
           tokens: timings.predicted_n,
           promptTokens: timings.prompt_n,
