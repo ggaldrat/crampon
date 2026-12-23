@@ -12,7 +12,12 @@ import {CopyIcon, GithubIcon} from '../../assets/icons';
 import {useTheme} from '../../hooks';
 import {createStyles} from './styles';
 import {L10nContext} from '../../utils';
-import {UI_TEXT, formatSize, median} from '../../services/commun';
+import {
+  CRAMPON_VERSION,
+  UI_TEXT,
+  formatSize,
+  median,
+} from '../../services/commun';
 import {modelStore, speedCheckStore} from '../../store';
 import {observer} from 'mobx-react';
 
@@ -56,7 +61,8 @@ export const AboutScreen: React.FC = observer(() => {
   });
 
   React.useEffect(() => {
-    const version = DeviceInfo.getVersion();
+    // Numéro commun au téléphone et au PC (crampon-commun/src/version.ts).
+    const version = CRAMPON_VERSION;
     const buildNumber = DeviceInfo.getBuildNumber();
     setAppInfo({
       version,

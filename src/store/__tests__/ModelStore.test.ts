@@ -1216,12 +1216,14 @@ describe('ModelStore', () => {
       expect(modelStore.rulesVersion).toBeTruthy();
     });
 
-    describe('with the running app version from DeviceInfo', () => {
+    // Crampon : les règles sont jugées sur la base PocketPal (1.22.0), pas
+    // sur le numéro affiché (0.12…), qui écarterait des modèles.
+    describe('with the rules base version, not the displayed one', () => {
       const getVersion = DeviceInfo.getVersion as jest.Mock;
       let defaultGetVersion: (() => string) | undefined;
       beforeEach(() => {
         defaultGetVersion = getVersion.getMockImplementation();
-        getVersion.mockReturnValue('4.5.6');
+        getVersion.mockReturnValue('0.12');
       });
       afterEach(() => {
         getVersion.mockImplementation(defaultGetVersion);
@@ -1232,7 +1234,7 @@ describe('ModelStore', () => {
         try {
           await (modelStore as any).resolvePresets();
           expect(parseSpy).toHaveBeenCalledTimes(1);
-          expect(parseSpy).toHaveBeenCalledWith(expect.anything(), '4.5.6');
+          expect(parseSpy).toHaveBeenCalledWith(expect.anything(), '1.22.0');
         } finally {
           parseSpy.mockRestore();
         }
@@ -1242,39 +1244,32 @@ describe('ModelStore', () => {
         modelStore.rulesSignedAt = '2026-11-05T21:00:00Z';
         await (modelStore as any).upgradeToFetchedRules();
         expect(fetchRules).toHaveBeenCalledWith(
-          '4.5.6',
+          '1.22.0',
           undefined,
           '2026-11-05T21:00:00Z',
         );
       });
 
-      it('drops only the gated floor presets when the app version is unknown', async () => {
-        const gatedIds = new Set(
-          Object.values(
-            androidBundledRules.tiers as Record<
-              string,
-              {
-                candidates: Array<{
-                  hf_repo: string;
-                  hf_filename: string;
-                  min_app_version?: string;
-                }>;
-              }
-            >,
-          ).flatMap(tier =>
-            tier.candidates
-              .filter(c => c.min_app_version !== undefined)
-              .map(c => `${c.hf_repo}/${c.hf_filename}`),
-          ),
+      it('keeps the gated floor presets with Crampon 0.12', async () => {
+        const presets: Model[] = await (modelStore as any).resolvePresets();
+        const gated = Object.values(
+          androidBundledRules.tiers as Record<
+            string,
+            {
+              candidates: Array<{
+                hf_repo: string;
+                hf_filename: string;
+                min_app_version?: string;
+              }>;
+            }
+          >,
+        ).flatMap(tier =>
+          tier.candidates
+            .filter(c => c.min_app_version !== undefined)
+            .map(c => `${c.hf_repo}/${c.hf_filename}`),
         );
-        const known: Model[] = await (modelStore as any).resolvePresets();
-        getVersion.mockReturnValue('unknown');
-        const unknown: Model[] = await (modelStore as any).resolvePresets();
-        const knownIds = known.map(m => m.id);
-        expect(knownIds.some(id => gatedIds.has(id))).toBe(true);
-        expect(unknown.length).toBeGreaterThan(0);
-        expect(unknown.map(m => m.id)).toEqual(
-          knownIds.filter(id => !gatedIds.has(id)),
+        expect(presets.map(m => m.id).some(id => gated.includes(id))).toBe(
+          true,
         );
       });
     });

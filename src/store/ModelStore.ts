@@ -1,4 +1,5 @@
 import {AppState, AppStateStatus, Platform, Alert} from 'react-native';
+import {RULES_APP_VERSION} from '../services/deviceRules/rulesBaseVersion';
 import DeviceInfo from 'react-native-device-info';
 
 import {v4 as uuidv4} from 'uuid';
@@ -1025,7 +1026,7 @@ class ModelStore {
     try {
       const signals = await readDeviceSignals();
       const bundledRaw = Platform.OS === 'ios' ? iosRulesRaw : androidRulesRaw;
-      const rules = parseDeviceRules(bundledRaw, DeviceInfo.getVersion());
+      const rules = parseDeviceRules(bundledRaw, RULES_APP_VERSION);
       const tier = classify(
         signals,
         rules.classifier,
@@ -1051,7 +1052,7 @@ class ModelStore {
   private upgradeToFetchedRules = async (): Promise<void> => {
     try {
       const fetched = await fetchRules(
-        DeviceInfo.getVersion(),
+        RULES_APP_VERSION,
         undefined,
         this.rulesSignedAt,
       );

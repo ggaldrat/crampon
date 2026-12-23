@@ -3,6 +3,7 @@ import {Alert, Linking, Platform} from 'react-native';
 import {render as baseRender, fireEvent} from '../../../../jest/test-utils';
 import {AboutScreen} from '../AboutScreen';
 import {l10n} from '../../../locales';
+import {CRAMPON_VERSION} from '../../../services/commun';
 
 const render = (ui: React.ReactElement, options: any = {}) =>
   baseRender(ui, {withBottomSheetProvider: true, ...options});
@@ -33,14 +34,14 @@ describe('AboutScreen', () => {
     const {getByText} = render(<AboutScreen />);
 
     expect(getByText('Crampon')).toBeTruthy();
-    expect(getByText('v1.0.0 (100)')).toBeTruthy();
+    expect(getByText(`v${CRAMPON_VERSION} (100)`)).toBeTruthy();
     expect(getByText(l10n.en.about.basedOn)).toBeTruthy();
   });
 
   it('copies version to clipboard when version button is pressed', () => {
     const {getByText} = render(<AboutScreen />);
 
-    fireEvent.press(getByText('v1.0.0 (100)'));
+    fireEvent.press(getByText(`v${CRAMPON_VERSION} (100)`));
 
     expect(Alert.alert).toHaveBeenCalledWith(
       l10n.en.about.versionCopiedTitle,

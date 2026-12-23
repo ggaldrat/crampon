@@ -103,7 +103,9 @@ android {
         versionCode(project.hasProperty("cramponVersionCode")
             ? project.property("cramponVersionCode").toInteger()
             : (int) (System.currentTimeMillis() / 60000L - 29453760L))
-        versionName "1.22.0" + (project.hasProperty("cramponVersionSuffix") ? project.property("cramponVersionSuffix") : "")
+        // Crampon : le même numéro que le PC, lu dans le code commun
+        // (crampon-commun/src/version.ts, « 0.12 »).
+        versionName((file("${rootProject.projectDir}/../crampon-commun/src/version.ts").text =~ /CRAMPON_VERSION = '([0-9.]+)'/)[0][1])
         ndk {
             abiFilters(*reactNativeArchitectures())
         }
