@@ -170,6 +170,30 @@ describe('Onboarding6Screen (sans choix, téléchargement automatique en Wi-Fi)'
     expect(modelStore.checkSpaceAndDownload).toHaveBeenCalledWith(preset.id);
   });
 
+  it('skips a « Thinking » preset at the head of the tier (essai 12)', async () => {
+    const preset = {
+      id: 'openbmb/MiniCPM5-1B-GGUF/MiniCPM5-1B-Q4_K_M.gguf',
+      name: 'MiniCPM5 1B',
+      origin: 'HF',
+      isRulePreset: true,
+      isDownloaded: false,
+      progress: 0,
+    } as unknown as Model;
+    runInAction(() => {
+      modelStore.models.push(preset);
+      modelStore.tierPresetIds = [
+        'lmstudio-community/LFM2.5-1.2B-Thinking-GGUF/LFM2.5-1.2B-Thinking-Q4_K_M.gguf',
+        preset.id,
+      ];
+    });
+
+    await renderAndDownload();
+
+    await waitFor(() => {
+      expect(modelStore.checkSpaceAndDownload).toHaveBeenCalledWith(preset.id);
+    });
+  });
+
   it('loads the model into memory (selectModel) before completing onboarding, not just downloads it', async () => {
     await renderAndDownload();
 

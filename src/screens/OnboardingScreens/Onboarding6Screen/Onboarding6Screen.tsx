@@ -19,7 +19,7 @@ import {OnboardingScaffold} from '../components/OnboardingScaffold';
 import {OnboardingContent} from '../components/OnboardingContent';
 import {ItalicAccentTitle} from '../components/ItalicAccentTitle';
 import CramponLogo from '../../../assets/crampon-logo.svg';
-import {tagline, UI_TEXT} from '../../../services/commun';
+import {isThinkingModel, tagline, UI_TEXT} from '../../../services/commun';
 import {DownloadErrorDialog} from '../../../components/DownloadErrorDialog';
 import {createStyles} from './styles';
 
@@ -59,7 +59,8 @@ const pickModel = async () => {
   } catch {
     // timeout: use whatever preset list is already resolved (bundled floor)
   }
-  const presetId = modelStore.tierPresetIds[0];
+  // Jamais un modèle « Thinking » : son raisonnement brut s'affiche (essai 12).
+  const presetId = modelStore.tierPresetIds.find(id => !isThinkingModel(id));
   const preset = modelStore.models.find(m => m.id === presetId);
   if (preset) {
     return preset;
