@@ -112,7 +112,7 @@ export class UIStore {
       name: 'UIStore',
       properties: [
         'pageStates',
-        'colorScheme',
+        // Crampon : 'colorScheme' n'est plus gardé, il suit le téléphone.
         'autoNavigatetoChat',
         'displayMemUsage',
         'benchmarkShareDialog',
@@ -126,6 +126,12 @@ export class UIStore {
 
     // backwards compatibility. Removed this from the ui settings screen.
     this.iOSBackgroundDownloading = true;
+
+    // Crampon : thème automatique, comme sur le PC. Il suit le réglage du
+    // téléphone, même quand celui-ci change pendant que l'appli est ouverte.
+    Appearance.addChangeListener?.(({colorScheme}) => {
+      this.setColorScheme(colorScheme === 'dark' ? 'dark' : 'light');
+    });
   }
 
   setValue<T extends keyof typeof this.pageStates>(

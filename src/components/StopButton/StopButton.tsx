@@ -43,10 +43,11 @@ export const StopButton = ({
       {...touchableOpacityProps}
       onPress={handlePress}
       style={styles.stopButton}>
+      {/* Crampon : carré plein, comme sur le PC (Tabler player-stop). */}
       <StopIcon
-        stroke={color ?? theme.colors.background}
-        width={24}
-        height={24}
+        fill={color ?? theme.colors.background}
+        width={20}
+        height={20}
       />
     </TouchableOpacity>
   );
