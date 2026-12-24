@@ -15752,5 +15752,35 @@
   "vu_le": "2026-12-22",
   "supporte": false,
   "depuis_version": null
+ },
+ "bartowski/OPENZEKA_OpenZeka-Bilge-9B-V1.0-GGUF": {
+  "tailles": {
+   "Q4_0": [
+    "OPENZEKA_OpenZeka-Bilge-9B-V1.0-Q4_0.gguf",
+    5331623232
+   ],
+   "Q4_K_M": [
+    "OPENZEKA_OpenZeka-Bilge-9B-V1.0-Q4_K_M.gguf",
+    5703277888
+   ],
+   "Q8_0": [
+    "OPENZEKA_OpenZeka-Bilge-9B-V1.0-Q8_0.gguf",
+    9602714944
+   ]
+  },
+  "tailles_du": "2026-12-24T03:16:23.000Z",
+  "editeur": "bartowski",
+  "base_model": "OPENZEKA/OpenZeka-Bilge-9B-V1.0",
+  "architecture": "qwen3",
+  "params": 9031693312,
+  "context": 40960,
+  "downloads": 0,
+  "lastModified": "2026-12-24T03:16:23.000Z",
+  "createdAt": "2026-12-24",
+  "license": "other",
+  "vision": false,
+  "vu_le": "2026-12-24",
+  "supporte": true,
+  "depuis_version": "1.19.1"
  }
 }
