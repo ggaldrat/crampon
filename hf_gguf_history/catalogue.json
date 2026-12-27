@@ -15782,5 +15782,65 @@
   "vu_le": "2026-12-24",
   "supporte": true,
   "depuis_version": "1.19.1"
+ },
+ "bartowski/MentX-MedAI_MentX-MedGround-9B-GGUF": {
+  "tailles": {
+   "Q4_0": [
+    "MentX-MedAI_MentX-MedGround-9B-Q4_0.gguf",
+    5598135424
+   ],
+   "Q4_K_M": [
+    "MentX-MedAI_MentX-MedGround-9B-Q4_K_M.gguf",
+    5937218688
+   ],
+   "Q8_0": [
+    "MentX-MedAI_MentX-MedGround-9B-Q8_0.gguf",
+    9786066048
+   ]
+  },
+  "tailles_du": "2026-12-27T02:59:40.000Z",
+  "editeur": "bartowski",
+  "base_model": "MentX-MedAI/MentX-MedGround-9B",
+  "architecture": "qwen35",
+  "params": 9197093888,
+  "context": 262144,
+  "downloads": 0,
+  "lastModified": "2026-12-27T02:59:40.000Z",
+  "createdAt": "2026-12-27",
+  "license": "apache-2.0",
+  "vision": true,
+  "vu_le": "2026-12-27",
+  "supporte": true,
+  "depuis_version": "1.19.1"
+ },
+ "bartowski/infly_Infinity-Parser3-Preview-GGUF": {
+  "tailles": {
+   "Q4_0": [
+    "infly_Infinity-Parser3-Preview-Q4_0.gguf",
+    1228050112
+   ],
+   "Q4_K_M": [
+    "infly_Infinity-Parser3-Preview-Q4_K_M.gguf",
+    1239862976
+   ],
+   "Q8_0": [
+    "infly_Infinity-Parser3-Preview-Q8_0.gguf",
+    2012016320
+   ]
+  },
+  "tailles_du": "2026-12-27T02:39:42.000Z",
+  "editeur": "bartowski",
+  "base_model": "infly/Infinity-Parser3-Preview",
+  "architecture": "qwen35",
+  "params": 1881825088,
+  "context": 262144,
+  "downloads": 0,
+  "lastModified": "2026-12-27T02:39:42.000Z",
+  "createdAt": "2026-12-27",
+  "license": "apache-2.0",
+  "vision": true,
+  "vu_le": "2026-12-27",
+  "supporte": true,
+  "depuis_version": "1.19.1"
  }
 }
