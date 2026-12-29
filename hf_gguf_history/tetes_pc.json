@@ -1,0 +1,12 @@
+{
+ "haute": {
+  "publie": "qwen3.5-9b"
+ },
+ "moyenne": {
+  "publie": "qwen3.5-4b"
+ },
+ "petite": {
+  "publie": "lfm3-1.7b"
+ },
+ "_sha256": {}
+}

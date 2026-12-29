@@ -1,0 +1,107 @@
+{
+ "genere_le": "2026-12-29T06:54:26Z",
+ "moteur": "b11960",
+ "reglages": "telephone",
+ "passages_requis": 3,
+ "modeles": [
+  {
+   "nom": "MiniCPM5-1B",
+   "depot": "openbmb/MiniCPM5-1B-GGUF",
+   "fichier": "MiniCPM5-1B-Q4_K_M.gguf",
+   "juste": 26,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 37.57,
+   "raisonne": false
+  },
+  {
+   "nom": "LFM2.5-1.2B-Instruct",
+   "depot": "lmstudio-community/LFM2.5-1.2B-Instruct-GGUF",
+   "fichier": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+   "juste": 41,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 34.525,
+   "raisonne": false
+  },
+  {
+   "nom": "LFM2.5-1.2B-Thinking",
+   "depot": "lmstudio-community/LFM2.5-1.2B-Thinking-GGUF",
+   "fichier": "LFM2.5-1.2B-Thinking-Q4_K_M.gguf",
+   "juste": 0,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 32.955,
+   "raisonne": true
+  },
+  {
+   "nom": "Gemma3-1B",
+   "depot": "ggml-org/gemma-3-1b-it-GGUF",
+   "fichier": "gemma-3-1b-it-Q4_K_M.gguf",
+   "juste": 33,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 27.73,
+   "raisonne": false
+  },
+  {
+   "nom": "Qwen3.5-0.8B",
+   "depot": "unsloth/Qwen3.5-0.8B-GGUF",
+   "fichier": "Qwen3.5-0.8B-Q4_K_M.gguf",
+   "juste": 49,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 32.394999999999996,
+   "raisonne": false
+  },
+  {
+   "nom": "LFM2.5-350M",
+   "depot": "LiquidAI/LFM2.5-350M-GGUF",
+   "fichier": "LFM2.5-350M-Q4_K_M.gguf",
+   "juste": 40,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 91.24,
+   "raisonne": false
+  },
+  {
+   "nom": "LFM2.5-230M",
+   "depot": "unsloth/LFM2.5-230M-GGUF",
+   "fichier": "LFM2.5-230M-Q4_K_M.gguf",
+   "juste": 26,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 127.62,
+   "raisonne": false
+  },
+  {
+   "nom": "Granite4-350M",
+   "depot": "ibm-granite/granite-4.0-350m-GGUF",
+   "fichier": "granite-4.0-350m-Q4_K_M.gguf",
+   "juste": 25,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 71.845,
+   "raisonne": false
+  },
+  {
+   "nom": "SmolLM3-3B",
+   "depot": "bartowski/HuggingFaceTB_SmolLM3-3B-GGUF",
+   "fichier": "HuggingFaceTB_SmolLM3-3B-Q4_0.gguf",
+   "juste": null,
+   "passages_complets": 0,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 13.0,
+   "raisonne": false
+  }
+ ]
+}
