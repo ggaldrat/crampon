@@ -32,6 +32,8 @@ import sys
 import os
 from pathlib import Path
 
+import banc_regles
+
 # Scripts in the app repo (veille/), data in the directory named by
 # CRAMPON_VEILLE_DATA (the veille-data branch on GitHub), here by default.
 ROOT = Path(os.environ.get("CRAMPON_VEILLE_DATA", Path(__file__).parent))
@@ -44,9 +46,11 @@ COMPAT_CSV = ROOT / "modeles_compatibilite.csv"
 ONBOARDING = APP / "src/store/onboarding/onboardingPals.ts"
 OUT_CSV = ROOT / "recommendations.csv"
 RULES_OUT = ROOT / "rules" / "rules.android.v2.json"
-# tete de chaque gamme publiee, et nouvelle tete en attente (voir stabiliser_tetes)
+# tete de chaque gamme publiee, et nouvelle tete en attente (banc_regles.stabiliser) : l'ancienne
+# appli publique (1.22.0) remplace le modele installe quand la tete de sa gamme change
 TETES_PATH = ROOT / "hf_gguf_history" / "tetes_publiees.json"
-TETE_RUNS = 2
+# regles PC : gammes et modeles de base tenus a la main, completes par le banc
+PC_BASE = APP / "veille" / "pc_rules_base.json"
 
 # RAM minimale de l'appareil par gamme (bas de la bande ram_band des regles) ;
 # Android tue l'appli au-dela d'environ 65 % de la RAM (os_killer_margin des regles)
@@ -102,36 +106,22 @@ def cle_modele(c):
     return f"{c.get('hf_repo')}/{c.get('hf_filename')}"
 
 
-def stabiliser_tetes(out):
-    """L'appli met a jour le modele installe quand la tete de sa gamme change
-    (choix du 2 nov. 2026) : une nouvelle tete n'est publiee qu'apres TETE_RUNS
-    calculs de suite, pour qu'une variation de score ne fasse pas telecharger
-    1 Go a chaque telephone. En attendant, l'ancienne tete reste premiere."""
+def ordonner_par_banc(out):
+    """Ordre de chaque gamme d'apres le banc Crampon (veille/banc_regles.py), puis
+    choix.csv, puis deux calculs de suite avant une nouvelle tete."""
     etat = json.loads(TETES_PATH.read_text(encoding="utf-8")) if TETES_PATH.exists() else {}
     if not etat and RULES_OUT.exists():
-        # premier passage : la tete deja publiee fait foi
         avant = json.loads(RULES_OUT.read_text(encoding="utf-8"))
         etat = {g: {"publie": cle_modele(t["candidates"][0])}
                 for g, t in avant.get("tiers", {}).items() if t.get("candidates")}
+    notes, choix = banc_regles.charger_notes(ROOT), banc_regles.charger_choix(ROOT)
     for g, tier in out.get("tiers", {}).items():
         cands = tier.get("candidates", [])
-        if not cands:
-            continue
-        tete = cle_modele(cands[0])
-        e = etat.setdefault(g, {"publie": tete})
-        publie = next((c for c in cands if cle_modele(c) == e["publie"]), None)
-        if tete == e["publie"] or publie is None:
-            # tete inchangee, ou l'ancienne a disparu des regles : rien a attendre
-            etat[g] = {"publie": tete}
-            continue
-        vu = e.get("vu", 0) + 1 if e.get("candidat") == tete else 1
-        if vu >= TETE_RUNS:
-            print(f"{g} : nouvelle tete publiee {tete} (avant {e['publie']})", file=sys.stderr)
-            etat[g] = {"publie": tete}
-        else:
-            print(f"{g} : tete {tete} en attente ({vu}/{TETE_RUNS}), {e['publie']} reste en tete", file=sys.stderr)
-            etat[g] = {"publie": e["publie"], "candidat": tete, "vu": vu}
-            tier["candidates"] = [publie] + [c for c in cands if c is not publie]
+        liste, pourquoi = banc_regles.ordonner(cands, notes, etat.get(g, {}).get("publie"), cle_modele)
+        if pourquoi:
+            print(f"{g} : {pourquoi}", file=sys.stderr)
+        liste, force = banc_regles.appliquer_choix(liste, choix.get(("android", g)), cle_modele)
+        tier["candidates"] = banc_regles.stabiliser(etat, g, liste, cle_modele, force=force)
     TETES_PATH.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
@@ -153,12 +143,14 @@ def publier_regles(regles, confirmes, scores):
         fin = [c["regle"] for c in neufs if c["regle"] not in tete and c["gamme"] == g]
         cles = {(n["hf_repo"], n["hf_filename"]) for n in tete + fin}
         out["tiers"][g]["candidates"] = tete + [c for c in anciens if (c.get("hf_repo"), c.get("hf_filename")) not in cles] + fin
-    stabiliser_tetes(out)
-    # version stable tant que la liste ajoutee ne change pas
-    ajout = json.dumps(sorted((c["regle"]["hf_repo"], c["regle"]["hf_filename"], c["gamme"]) for c in confirmes))
+    ordonner_par_banc(out)
+    # version stable tant que la liste ajoutee et l'ordre des gammes ne changent pas
+    ajout = json.dumps([sorted((c["regle"]["hf_repo"], c["regle"]["hf_filename"], c["gamme"]) for c in confirmes),
+                        {g: [cle_modele(c) for c in t.get("candidates", [])] for g, t in out.get("tiers", {}).items()}])
     out["rules_version"] = f"{regles.get('rules_version')}+crampon.{hashlib.sha1(ajout.encode()).hexdigest()[:8]}"
     out["_crampon"] = ("Regles PocketPal publiees, plus les modeles valides sur telephone (essai Crampon ou mesure "
-                       "Artificial Analysis sur Galaxy S26 Ultra) ; genere par doc/compute_recommendations.py")
+                       "Artificial Analysis sur Galaxy S26 Ultra), ordonnees par le banc Crampon (veille/banc_regles.py) ; "
+                       "genere par veille/compute_recommendations.py")
     RULES_OUT.parent.mkdir(parents=True, exist_ok=True)
     tmp = RULES_OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -257,6 +249,7 @@ def main():
     version = publier_regles(regles, confirmes, scores)
     print(f"OK : regles de l'appli {version} ({len(confirmes)} modele(s) teste(s) ajoute(s)) -> {RULES_OUT}",
           file=sys.stderr)
+    banc_regles.publier_regles_pc(ROOT, PC_BASE, banc_regles.charger_notes(ROOT), banc_regles.charger_choix(ROOT))
 
 
 if __name__ == "__main__":

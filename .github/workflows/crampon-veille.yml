@@ -1,7 +1,8 @@
 name: Crampon model watch
 
 # Every 6 hours: list the GGUF models on Hugging Face, read the Artificial
-# Analysis phone benchmark, and publish the app's rules. Scripts live in
+# Analysis phone benchmark, read the Crampon bench notes, and publish the
+# rules of both apps (phone and PC). Scripts live in
 # veille/ on main; their data and the published rules live on the veille-data
 # branch, so the watch never adds commits to main.
 on:
@@ -47,6 +48,19 @@ jobs:
             | tar xz -O package/vendor/llama.cpp/src/llama-arch.cpp > "$DEST/llama-arch.cpp"
           grep -c LLM_ARCH_ "$DEST/llama-arch.cpp"
 
+      # Notes of the Crampon quality bench (run at night on the Crampon server,
+      # crampon/banc): they order the rules (veille/banc_regles.py). A failed
+      # download keeps the previous copy.
+      - name: Fetch the bench notes
+        run: |
+          mkdir -p veille-data/banc
+          if curl -sfL --max-time 60 https://crampon.blandy-studio.com/banc/notes-banc.json -o notes.tmp \
+             && python3 -c 'import json,sys; json.load(open("notes.tmp"))'; then
+            mv notes.tmp veille-data/banc/notes-banc.json
+          else
+            echo "::warning::bench notes not fetched, previous copy kept"
+          fi
+
       - name: Run the watch
         env:
           CRAMPON_VEILLE_DATA: ${{ github.workspace }}/veille-data
@@ -78,6 +92,7 @@ jobs:
           set -euo pipefail
           test -n "$CRAMPON_RULES_SIGNING_KEY" || { echo "::error::CRAMPON_RULES_SIGNING_KEY secret missing"; exit 1; }
           veille/sign_rules.sh veille-data/rules/rules.android.v2.json
+          veille/sign_rules.sh veille-data/rules/rules.pc.v1.json
 
       - name: Publish the data
         working-directory: veille-data
