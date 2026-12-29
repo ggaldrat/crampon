@@ -2,7 +2,7 @@
  "$schema": "https://raw.githubusercontent.com/a-ghorbani/pocketpal-device-rules/main/schema/rules.v2.schema.json",
  "schema_version": "2.0.0",
  "platform": "android",
- "rules_version": "2026-11-06.1+crampon.2edbe43f",
+ "rules_version": "2026-11-06.1+crampon.7a67b0dd",
  "updated_at": "2026-11-06T00:00:00Z",
  "_quant_policy": "Within each tier, candidates are ORDERED — first per model is the primary recommendation. For ≥3B models Q4_0 is primary (Hex 5× PP speedup, lower load mem); sub-1B uses Q4_K_M.",
  "_selection_policy": {
@@ -318,18 +318,6 @@
        "vision"
       ]
      }
-    },
-    {
-     "model": "lfm2512bthinking",
-     "display_name": "LFM2.5-1.2B-Thinking",
-     "quant": "q4_k_m",
-     "hf_repo": "lmstudio-community/LFM2.5-1.2B-Thinking-GGUF",
-     "hf_filename": "LFM2.5-1.2B-Thinking-Q4_K_M.gguf",
-     "params": 1170340608,
-     "size_bytes": 730894816,
-     "min_ram_gb": 1.7,
-     "_source": "crampon",
-     "min_app_version": "1.19.1"
     },
     {
      "model": "minicpm51b",
