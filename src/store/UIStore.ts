@@ -112,7 +112,7 @@ export class UIStore {
       name: 'UIStore',
       properties: [
         'pageStates',
-        'colorScheme',
+        // Crampon : 'colorScheme' n'est plus gardé, il suit le téléphone.
         'autoNavigatetoChat',
         'displayMemUsage',
         'benchmarkShareDialog',
@@ -126,6 +126,12 @@ export class UIStore {
 
     // backwards compatibility. Removed this from the ui settings screen.
     this.iOSBackgroundDownloading = true;
+
+    // Crampon : thème automatique, comme sur le PC. Il suit le réglage du
+    // téléphone, même quand celui-ci change pendant que l'appli est ouverte.
+    Appearance.addChangeListener?.(({colorScheme}) => {
+      this.setColorScheme(colorScheme === 'dark' ? 'dark' : 'light');
+    });
   }
 
   setValue<T extends keyof typeof this.pageStates>(
@@ -153,10 +159,11 @@ export class UIStore {
       this._language = language;
     });
   }
-  get language() {
-    // If the language is not in l10n, return 'en'
-    // This can happen when the app removes a language from l10n
-    return this._language in l10n ? this._language : 'en';
+  get language(): AvailableLanguage {
+    // Crampon : l'interface est en anglais seulement, aux textes courts de la
+    // charte commune (décision du 22/12/2026). Le modèle répond toujours dans
+    // la langue de la question.
+    return 'en';
   }
 
   get l10n() {

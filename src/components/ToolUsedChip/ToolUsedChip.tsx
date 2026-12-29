@@ -21,6 +21,11 @@ interface ToolUsedChipProps {
    * tool calls won't carry metrics; the chip degrades gracefully.
    */
   metrics?: AgentToolCallMetrics;
+  /**
+   * Crampon : libellé tout fait de la charte commune (« Calculator · 80 *
+   * 15% = 12 »), à la place de « Used X » et des mesures.
+   */
+  label?: string;
 }
 
 /**
@@ -30,18 +35,20 @@ interface ToolUsedChipProps {
 export const ToolUsedChip: React.FC<ToolUsedChipProps> = ({
   toolName,
   metrics,
+  label,
 }) => {
   const theme = useTheme();
   const l10n = useContext(L10nContext);
 
-  if (!toolName) {
+  if (!toolName && !label) {
     return null;
   }
 
   const componentStyles = styles({theme});
   const baseLabel = t(l10n.chat.toolUsedChip, {name: toolName});
-  const labelWithMetrics =
-    metrics && metrics.tokens > 0
+  const labelWithMetrics = label
+    ? label
+    : metrics && metrics.tokens > 0
       ? `${baseLabel} · ${t(l10n.components.toolMetrics.tokens, {
           count: metrics.tokens.toLocaleString(),
         })} · ${t(l10n.components.toolMetrics.elapsed, {

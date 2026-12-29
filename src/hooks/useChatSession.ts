@@ -14,6 +14,7 @@ import {
   ttsStore,
   uiStore,
   devReportStore,
+  speedCheckStore,
 } from '../store';
 import type {GenerationLease} from '../store/generationLease';
 import type {PersistedTurnTimings} from '../utils/completionTypes';
@@ -28,7 +29,6 @@ import {
 import {routerFailureMessage} from '../utils/routerCopy';
 import {
   assembleMessages,
-  deviceLanguageNote,
   resolveSystemMessages,
 } from '../utils/systemPromptResolver';
 import {convertToChatMessages, removeThinkingParts} from '../utils/chat';
@@ -42,14 +42,15 @@ import {
   CompletionResultSnapshot,
 } from '../utils/completionTypes';
 import {
-  asksDateOrTime,
   collectSystemPromptFragments,
   deriveToolSchemas,
-  deviceClockNote,
   seedReadUrlAllowlist,
-  selectTalents,
   talentRegistry,
 } from '../services/talents';
+import {prepareTurn, type ServedTool} from '../services/commun';
+import {phoneFetchJson} from '../services/talents/WikipediaEngine';
+import {allowReadUrls} from '../services/talents/readUrlAllowlist';
+import {getDeviceLocale} from '../services/tts/engines/system/voices';
 import type {ToolDefinition} from '../services/talents/types';
 import {
   agentStateReducer,
@@ -143,21 +144,30 @@ const prepareCompletion = async ({
     });
   }
 
-  // Only the tools likely useful for this question are shown to the model
-  // (see services/talents/router.ts).
-  const talentNames = selectTalents(message.text);
+  // Crampon (code commun, crampon-commun/src/turn.ts) : seuls les outils
+  // utiles sont montrés au modèle, et ce que le tri reconnaît à coup sûr est
+  // servi d'office (horloge, heure d'un lieu connu, extrait Wikipédia) : un
+  // petit modèle voit souvent l'outil sans l'appeler.
+  const now = new Date();
+  const plan = await prepareTurn(message.text, {
+    device: 'phone',
+    now,
+    locale: getDeviceLocale(),
+    fetchJson: phoneFetchJson,
+  });
+  allowReadUrls(plan.links);
+  const talentNames = plan.tools;
   const tools: ToolDefinition[] = deriveToolSchemas(talentNames);
 
   // Talent-contributed system-prompt fragments. Kept on
   // the initial messages array so they persist across every follow-up tool turn.
-  const now = new Date();
   const systemPromptFragments = [
     ...collectSystemPromptFragments(talentNames, {
       now,
       maxToolTurns: DEFAULT_MAX_TURNS,
     }),
-    ...(asksDateOrTime(message.text) ? [deviceClockNote(now)] : []),
-    deviceLanguageNote(),
+    // Les notes finissent par la langue de la question (crampon-commun).
+    ...plan.notes,
   ];
 
   const messages = assembleMessages(systemMessages, systemPromptFragments, [
@@ -242,7 +252,7 @@ const prepareCompletion = async ({
     sessionId: chatSessionStore.activeSessionId!,
   };
 
-  return {cleanCompletionParams, messageInfo};
+  return {cleanCompletionParams, messageInfo, served: plan.served};
 };
 
 // Per-run TTS streaming state. The runner emits CUMULATIVE content/
@@ -305,6 +315,8 @@ async function applyEventToStore(
     messageId: string;
     sessionId: string;
     completionStartTime: number;
+    sentAt?: number;
+    served?: ServedTool[];
     timeToFirstTokenMs: {value: number | null};
     hasImages: boolean;
     isMultimodalEnabled: boolean;
@@ -462,21 +474,37 @@ async function applyEventToStore(
       const timings: PersistedTurnTimings = {
         ...(finalResult.timings ?? {}),
         time_to_first_token_ms: ctx.timeToFirstTokenMs.value,
+        reply_ms: Date.now() - (ctx.sentAt ?? ctx.completionStartTime),
         ...draftTimings,
       };
       await chatSessionStore.updateMessage(ctx.messageId, ctx.sessionId, {
         metadata: {
           timings,
           copyable: true,
+          ...(ctx.served?.length ? {cramponServed: ctx.served} : {}),
           multimodal: ctx.hasImages && ctx.isMultimodalEnabled,
           completionResult: snapshot,
           ...(event.result.hitMaxTurns ? {hitMaxTurns: true} : {}),
         },
       });
       chatSessionStore.recordCompletionSnapshot(snapshot);
+      // Crampon : contrôle de vitesse commun (propose un modèle plus léger).
+      speedCheckStore?.record(
+        modelStore.activeModelId,
+        timings.predicted_per_second,
+        timings.predicted_n,
+      );
+      // Crampon : ce qui a été servi d'office (Wikipédia, heure) compte comme
+      // outil dans le rapport, comme sur le PC.
+      for (const s of ctx.served ?? []) {
+        devReportStore.noteTool(s.tool, true);
+      }
       devReportStore.finishAnswer(
         {
           model: modelStore.activeModelId,
+          wikipedia: (ctx.served ?? [])
+            .filter(s => s.tool === 'wikipedia')
+            .map(s => s.detail),
           tokensPerSecond: timings.predicted_per_second,
           tokens: timings.predicted_n,
           promptTokens: timings.prompt_n,
@@ -647,6 +675,9 @@ export const useChatSession = (
     lease: GenerationLease,
     runUi: {stop: () => void; isStopped: () => boolean},
   ): Promise<UndoneSend | undefined> => {
+    // Crampon : l'attente vue par l'utilisateur part de l'envoi (recherche
+    // d'office et lecture de l'invite comprises), comme sur le PC.
+    const sentAt = Date.now();
     const engine = lease.engine;
     const contextId = modelStore.contextId;
     if (!contextId) {
@@ -695,17 +726,18 @@ export const useChatSession = (
       model: modelStore.activeModel,
     });
 
-    const {cleanCompletionParams, messageInfo} = await prepareCompletion({
-      imageUris: imageUris || [],
-      message,
-      systemMessages,
-      contextId,
-      assistant,
-      conversationIdRef: conversationIdRef.current,
-      isMultimodalEnabled,
-      l10n,
-      currentMessages,
-    });
+    const {cleanCompletionParams, messageInfo, served} =
+      await prepareCompletion({
+        imageUris: imageUris || [],
+        message,
+        systemMessages,
+        contextId,
+        assistant,
+        conversationIdRef: conversationIdRef.current,
+        isMultimodalEnabled,
+        l10n,
+        currentMessages,
+      });
 
     currentMessageInfo.current = messageInfo;
     devReportStore.startAnswer(message.text);
@@ -839,6 +871,8 @@ export const useChatSession = (
           messageId: messageInfo.id,
           sessionId: messageInfo.sessionId,
           completionStartTime,
+          sentAt,
+          served,
           timeToFirstTokenMs,
           hasImages,
           isMultimodalEnabled,

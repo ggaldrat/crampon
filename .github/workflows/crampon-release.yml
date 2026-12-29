@@ -24,6 +24,8 @@ jobs:
       RNLLAMA_SKIP_POSTINSTALL: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true # crampon-commun
       - uses: actions/setup-node@v4
         with:
           node-version: '22.21.0'
@@ -45,6 +47,8 @@ jobs:
       RNLLAMA_SKIP_POSTINSTALL: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true # crampon-commun
 
       # Must precede setup-java and setup-node, which install under
       # /opt/hostedtoolcache. The Hexagon SDK adds ~3.1 GB.
@@ -99,6 +103,7 @@ jobs:
           GRADLE_USER_HOME: ${{ runner.temp }}/.gradle
         run: |
           set -euo pipefail
+          # Numéro de version : celui du code commun (crampon-commun/src/version.ts).
           ./gradlew assembleProdRelease 2>&1 | tee android-build.log
 
       # COUPLING: the grepped string is printed by llama.rn's android/build.gradle.
@@ -131,7 +136,19 @@ jobs:
           "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/prod/release/app-prod-release.apk | tee certs.txt
           grep -q "CN=Crampon" certs.txt
 
+      # Crampon : une branche d'essai (lancée à la main) ne publie rien : les
+      # téléphones s'installent la dernière version publiée. Son APK reste
+      # téléchargeable comme artefact de la compilation.
+      - name: Keep a trial APK as an artifact
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: crampon-essai
+          path: android/app/build/outputs/apk/prod/release/app-prod-release.apk
+          retention-days: 14
+
       - name: Publish the release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

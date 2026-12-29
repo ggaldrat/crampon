@@ -1,5 +1,7 @@
 import React, {useContext} from 'react';
-import {Image, View} from 'react-native';
+import {View} from 'react-native';
+
+import CramponLogo from '../../assets/crampon-logo.svg';
 import {Button, Text} from 'react-native-paper';
 import {observer} from 'mobx-react';
 
@@ -67,11 +69,7 @@ export const ChatEmptyPlaceholder = observer(
     return (
       <View
         style={[styles.container, {marginBottom: bottomComponentHeight + 100}]}>
-        <Image
-          source={require('../../assets/pocketpal-dark-v2.png')}
-          style={styles.logo}
-          resizeMode="contain"
-        />
+        <CramponLogo width={72} height={72} style={styles.logo} />
         <View>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.description}>{description}</Text>

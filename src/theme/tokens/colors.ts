@@ -23,16 +23,18 @@
 import {withOpacity, stateLayerOpacity} from '../../utils/colorUtils';
 
 import {TokenColors} from './types';
+import {COLORS, THEMES} from '../../services/commun';
 
 // Light base colors (verbatim from src/utils/theme.ts:111-147).
-const LIGHT_PRIMARY = '#333333';
-const LIGHT_SECONDARY = '#1E4DF6';
+// Crampon : charte commune (crampon-commun/src/ui.ts, maquette v2 du 22/12/2026).
+const LIGHT_PRIMARY = COLORS.night;
+const LIGHT_SECONDARY = COLORS.orangeDark;
 const LIGHT_TERTIARY = '#7880FF';
 const LIGHT_ERROR = '#FF653F';
-const LIGHT_BACKGROUND = '#ffffff';
-const LIGHT_ON_BACKGROUND = '#111111';
-const LIGHT_SURFACE = '#F9FAFB';
-const LIGHT_ON_SURFACE = '#333333';
+const LIGHT_BACKGROUND = THEMES.light.background;
+const LIGHT_ON_BACKGROUND = THEMES.light.text;
+const LIGHT_SURFACE = THEMES.light.surface;
+const LIGHT_ON_SURFACE = THEMES.light.text;
 const LIGHT_INVERSE_ON_SURFACE = '#fcfcfc';
 
 export const lightColors: TokenColors = {
@@ -112,7 +114,7 @@ export const lightColors: TokenColors = {
   menuDangerText: LIGHT_ERROR,
 
   // Messages
-  authorBubbleBackground: '#f2f2f2',
+  authorBubbleBackground: '#dbe9f6',
   receivedMessageDocumentIcon: LIGHT_PRIMARY,
   sentMessageDocumentIcon: LIGHT_ON_SURFACE,
   userAvatarImageBackground: 'transparent',
@@ -125,8 +127,8 @@ export const lightColors: TokenColors = {
   searchBarBackground: 'rgba(118, 118, 128, 0.12)',
 
   // Thinking bubble
-  thinkingBubbleBackground: '#f0f5fa',
-  thinkingBubbleText: '#0a5999',
+  thinkingBubbleBackground: '#eef4fa',
+  thinkingBubbleText: '#16263d',
   thinkingBubbleBorder: 'rgba(10, 89, 153, 0.4)',
   thinkingBubbleShadow: '#0a5999',
   thinkingBubbleChevronBackground: 'rgba(10, 89, 153, 0.1)',
@@ -138,15 +140,15 @@ export const lightColors: TokenColors = {
   statusLoaded: '#1e9e4f',
 
   // Buttons
-  btnPrimaryBg: '#eff6ff',
-  btnPrimaryBorder: '#bfdbff',
-  btnPrimaryText: '#1447e6',
+  btnPrimaryBg: '#ff6a2b',
+  btnPrimaryBorder: '#ff6a2b',
+  btnPrimaryText: '#ffffff',
   btnReadyBg: '#ecfdf5',
   btnReadyBorder: '#bbf7d0',
   btnReadyText: '#047857',
-  btnDownloadBg: '#ecfdf5',
-  btnDownloadBorder: '#bbf7d0',
-  btnDownloadText: '#047857',
+  btnDownloadBg: '#ff6a2b',
+  btnDownloadBorder: '#ff6a2b',
+  btnDownloadText: '#ffffff',
 
   // Icons
   iconModelTypeText: '#3b82f6',
@@ -164,14 +166,14 @@ export const lightColors: TokenColors = {
 // Dark base values from canonical Figma. Where the canonical dark binding
 // differs visibly from the current dark Theme value, the current value
 // wins to avoid visual regression (tracked as a designer follow-up).
-const DARK_PRIMARY = '#DADDE6';
-const DARK_SECONDARY = '#95ABE6';
+const DARK_PRIMARY = COLORS.ice;
+const DARK_SECONDARY = THEMES.dark.link;
 const DARK_TERTIARY = '#80E6E4';
 const DARK_ERROR = '#FF653F';
-const DARK_BACKGROUND = '#000000';
-const DARK_ON_BACKGROUND = '#ffffff';
-const DARK_SURFACE = '#0E0E0E';
-const DARK_ON_SURFACE = '#E2E2E2';
+const DARK_BACKGROUND = THEMES.dark.background;
+const DARK_ON_BACKGROUND = THEMES.dark.text;
+const DARK_SURFACE = THEMES.dark.surface;
+const DARK_ON_SURFACE = THEMES.dark.text;
 const DARK_INVERSE_ON_SURFACE = '#333333';
 
 export const darkColors: TokenColors = {
@@ -251,7 +253,7 @@ export const darkColors: TokenColors = {
   menuDangerText: DARK_ERROR,
 
   // Messages
-  authorBubbleBackground: '#212121',
+  authorBubbleBackground: '#253a57',
   receivedMessageDocumentIcon: DARK_PRIMARY,
   sentMessageDocumentIcon: DARK_ON_SURFACE,
   userAvatarImageBackground: 'transparent',
@@ -277,15 +279,15 @@ export const darkColors: TokenColors = {
   statusLoaded: '#34c768',
 
   // Buttons
-  btnPrimaryBg: '#0f1629',
-  btnPrimaryBorder: '#192645',
-  btnPrimaryText: '#93c5fd',
+  btnPrimaryBg: '#ff6a2b',
+  btnPrimaryBorder: '#ff6a2b',
+  btnPrimaryText: '#ffffff',
   btnReadyBg: '#052e16',
   btnReadyBorder: '#166534',
   btnReadyText: '#6ee7b7',
-  btnDownloadBg: '#0a1f17',
-  btnDownloadBorder: '#143d2d',
-  btnDownloadText: '#34d399',
+  btnDownloadBg: '#ff6a2b',
+  btnDownloadBorder: '#ff6a2b',
+  btnDownloadText: '#ffffff',
 
   // Icons
   iconModelTypeText: '#93c5fd',

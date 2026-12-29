@@ -12,8 +12,9 @@ import DeviceInfo from 'react-native-device-info';
  * Questions and answers are a separate switch. To be removed or declared
  * before any Store release.
  */
-export const REPORT_URL =
-  'https://crampon.blandy-studio.com/upload/HZqMmgahyOD00UFn/rapport';
+// Même serveur et même format que le PC (code commun, reports.ts).
+export {REPORT_URL} from '../services/commun';
+import {CRAMPON_VERSION, REPORT_URL} from '../services/commun';
 
 const QUEUE_KEY = 'DevReportStore.queue';
 const MAX_QUEUE = 1000;
@@ -201,7 +202,7 @@ export class DevReportStore {
       }
     };
     return {
-      app: DeviceInfo.getVersion(),
+      app: CRAMPON_VERSION,
       build: DeviceInfo.getBuildNumber(),
       os: `${Platform.OS} ${DeviceInfo.getSystemVersion()}`,
       brand: DeviceInfo.getBrand(),

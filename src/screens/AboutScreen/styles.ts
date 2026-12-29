@@ -13,6 +13,14 @@ export const createStyles = (theme: Theme, insets: EdgeInsets) =>
       padding: theme.spacing.default,
       paddingBottom: theme.spacing.default + insets.bottom,
     },
+    infoRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      gap: 12,
+      paddingVertical: 2,
+    },
+    infoLabel: {color: theme.colors.textSecondary},
+    infoValue: {flexShrink: 1, color: theme.colors.text},
     card: {
       backgroundColor: theme.colors.surface,
       borderRadius: theme.borders.default,

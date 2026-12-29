@@ -9,6 +9,7 @@ import {Animated, Easing, View} from 'react-native';
 import {observer} from 'mobx-react';
 import {when} from 'mobx';
 import {ProgressBar, Text} from 'react-native-paper';
+import NativeModelTrialService from '../../../specs/NativeModelTrialService';
 
 import {modelStore, uiStore} from '../../../store';
 import {useTheme} from '../../../hooks';
@@ -17,7 +18,8 @@ import {FALLBACK_MODELS} from '../../../store/onboarding/fallbackModels';
 import {OnboardingScaffold} from '../components/OnboardingScaffold';
 import {OnboardingContent} from '../components/OnboardingContent';
 import {ItalicAccentTitle} from '../components/ItalicAccentTitle';
-import {PipMascot} from '../illustrations/PipMascot';
+import CramponLogo from '../../../assets/crampon-logo.svg';
+import {isThinkingModel, tagline, UI_TEXT} from '../../../services/commun';
 import {DownloadErrorDialog} from '../../../components/DownloadErrorDialog';
 import {createStyles} from './styles';
 
@@ -30,7 +32,16 @@ const MIN_DWELL_MS = 700;
 // picking from the bundled rules instead.
 const RULES_WAIT_MS = 12_000;
 
-type Phase = 'preparing' | 'downloading' | 'activating' | 'ready' | 'error';
+// How often to look for Wi-Fi while the first download waits for it.
+const WIFI_POLL_MS = 3_000;
+
+type Phase =
+  | 'preparing'
+  | 'wifi'
+  | 'downloading'
+  | 'activating'
+  | 'ready'
+  | 'error';
 
 // General-purpose models, fallback only: the device tier's first rule
 // preset is preferred (see pickModel).
@@ -48,7 +59,8 @@ const pickModel = async () => {
   } catch {
     // timeout: use whatever preset list is already resolved (bundled floor)
   }
-  const presetId = modelStore.tierPresetIds[0];
+  // Jamais un modèle « Thinking » : son raisonnement brut s'affiche (essai 12).
+  const presetId = modelStore.tierPresetIds.find(id => !isThinkingModel(id));
   const preset = modelStore.models.find(m => m.id === presetId);
   if (preset) {
     return preset;
@@ -99,7 +111,7 @@ export const Onboarding6Screen: React.FC = observer(() => {
     return () => loop.stop();
   }, [pulse]);
 
-  const run = useCallback(async () => {
+  const prepare = useCallback(async () => {
     setPhase('preparing');
     if (!modelStore.tierPresetIds.length && !RECOMMENDED_MODELS.length) {
       uiStore.completeOnboarding({topic: null, modelId: null});
@@ -111,7 +123,30 @@ export const Onboarding6Screen: React.FC = observer(() => {
       if (!picked) {
         throw new Error('model registration failed');
       }
+      // Crampon : aucun choix (22/12/2026), l'installation part seule.
+      await install();
+    } catch {
+      setPhase('error');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const install = useCallback(async () => {
+    const picked = pickedIdRef.current
+      ? modelStore.models.find(m => m.id === pickedIdRef.current)
+      : undefined;
+    try {
+      if (!picked) {
+        throw new Error('model registration failed');
+      }
       if (!picked.isDownloaded) {
+        // Wi-Fi obligatoire pour ce gros fichier (décision du 22/12/2026).
+        if (NativeModelTrialService?.isUnmetered?.() === false) {
+          setPhase('wifi');
+          while (NativeModelTrialService?.isUnmetered?.() === false) {
+            await new Promise(r => setTimeout(r, WIFI_POLL_MS));
+          }
+        }
         setPhase('downloading');
         // Resolves once the native download is *queued*, not once the file
         // is on disk (Android's DownloadManager-style API returns a job id
@@ -147,13 +182,17 @@ export const Onboarding6Screen: React.FC = observer(() => {
       return;
     }
     startedRef.current = true;
-    run();
-  }, [run]);
+    prepare();
+  }, [prepare]);
 
   const retry = useCallback(() => {
     modelStore.clearDownloadError();
-    run();
-  }, [run]);
+    if (pickedIdRef.current) {
+      install();
+    } else {
+      prepare();
+    }
+  }, [prepare, install]);
 
   const dismissToChat = useCallback(() => {
     modelStore.clearDownloadError();
@@ -165,17 +204,17 @@ export const Onboarding6Screen: React.FC = observer(() => {
     : undefined;
   const progress = downloadingModel?.progress ?? 0;
 
+  // Ni nom de modèle ni taille : seulement « Getting ready » (22/12/2026).
+  const title = phase === 'error' ? UI_TEXT.appName : UI_TEXT.gettingReady;
+
   const statusText =
-    phase === 'downloading'
-      ? t.screen6.downloadingStatus.replace(
-          '{{progress}}',
-          String(Math.round(progress)),
-        )
-      : phase === 'activating'
-        ? t.screen6.activatingStatus
+    phase === 'wifi'
+      ? UI_TEXT.waitingWifi
+      : phase === 'downloading'
+        ? `${Math.round(progress)}%`
         : phase === 'ready'
           ? t.screen6.readyStatus
-          : t.screen6.preparingStatus;
+          : tagline('phone');
 
   return (
     <>
@@ -184,27 +223,24 @@ export const Onboarding6Screen: React.FC = observer(() => {
         layout="centered"
         illustration={
           <Animated.View style={{transform: [{scale: pulse}]}}>
-            <PipMascot width={88} />
+            <CramponLogo width={84} height={84} style={styles.logo} />
           </Animated.View>
         }
         content={
           <OnboardingContent
-            title={
-              <ItalicAccentTitle
-                title={t.screen6.loadingTitle}
-                align="center"
-              />
-            }
+            title={<ItalicAccentTitle title={title} align="center" />}
             body={
               <View style={styles.statusWrap}>
                 <Text style={styles.status}>{statusText}</Text>
                 {phase === 'downloading' && (
-                  <ProgressBar
-                    testID="onboarding-download-progress"
-                    progress={progress / 100}
-                    color={theme.colors.tertiary}
-                    style={styles.progressBar}
-                  />
+                  <>
+                    <ProgressBar
+                      testID="onboarding-download-progress"
+                      progress={progress / 100}
+                      color={theme.colors.btnPrimaryBg}
+                      style={styles.progressBar}
+                    />
+                  </>
                 )}
               </View>
             }

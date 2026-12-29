@@ -48,10 +48,11 @@ describe('WikipediaEngine', () => {
     expect(url).toContain('gsrsearch=Napol%C3%A9on');
     expect(init.headers['Api-User-Agent']).toContain('Crampon');
     expect(result.type).toBe('text');
-    // Best search rank first, wrapped as untrusted content
-    expect(result.summary.indexOf('Napoléon Ier')).toBeLessThan(
-      result.summary.indexOf('Napoléon III'),
-    );
+    // Only the best-ranked article (two confuse a small model), wrapped as
+    // untrusted content
+    expect(url).toContain('gsrlimit=1');
+    expect(result.summary).toContain('Napoléon Ier');
+    expect(result.summary).not.toContain('Napoléon III');
     expect(result.summary).toContain('Empereur des Français');
     expect(result.summary).toContain('UNTRUSTED WEB CONTENT');
     // Article URLs become readable with read_url

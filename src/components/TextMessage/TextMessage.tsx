@@ -20,6 +20,7 @@ import {useTheme} from '../../hooks';
 
 import {styles} from './styles';
 import {MarkdownView} from '../MarkdownView';
+import {stripUntrustedMarkers} from '../../services/commun';
 
 import {AgentStep, MessageType} from '../../utils/types';
 import {
@@ -275,7 +276,7 @@ export const TextMessage = ({
           {!step && renderImages()}
 
           <MarkdownView
-            markdownText={visibleText.trim()}
+            markdownText={stripUntrustedMarkers(visibleText).trim()}
             maxMessageWidth={messageWidth}
             selectable={false}
           />

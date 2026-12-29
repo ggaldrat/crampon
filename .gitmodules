@@ -1,0 +1,3 @@
+[submodule "crampon-commun"]
+	path = crampon-commun
+	url = https://github.com/ggaldrat/crampon-commun.git

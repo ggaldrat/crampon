@@ -699,12 +699,12 @@
     },
     "sidebarContent": {
       "menuItems": {
-        "chat": "Chat",
-        "models": "Models",
+        "chat": "New chat",
+        "models": "Model",
         "pals": "Pals",
         "benchmark": "Benchmark",
         "settings": "Settings",
-        "appInfo": "App Info",
+        "appInfo": "About",
         "testCompletion": "Test Completion"
       },
       "deleteChatTitle": "Delete Chat",
@@ -765,10 +765,10 @@
   },
   "screenTitles": {
     "chat": "Chat",
-    "models": "Models",
+    "models": "Model",
     "benchmark": "Benchmark",
     "settings": "Settings",
-    "appInfo": "App Info",
+    "appInfo": "About",
     "testCompletion": "Test Completion"
   },
   "chat": {
@@ -1135,8 +1135,8 @@
       "loadingTitle": "Setting up\nyour assistant",
       "preparingStatus": "Picking the best model for your phone…",
       "downloadingStatus": "Downloading… {{progress}}%",
-      "activatingStatus": "Starting up…",
-      "readyStatus": "Ready!",
+      "activatingStatus": "Starting…",
+      "readyStatus": "Ready",
       "cta": "Download {{name}}",
       "ctaTemplate": "Download {{name}} ({{size}})",
       "useTemplate": "Use {{name}}",

@@ -1,9 +1,19 @@
 import {UIStore, uiStore} from '../UIStore';
 import {l10n, supportedLanguages} from '../../locales';
 
-jest.mock('react-native/Libraries/Utilities/Appearance', () => ({
-  getColorScheme: jest.fn(() => 'light'),
-}));
+jest.mock('react-native/Libraries/Utilities/Appearance', () => {
+  const listeners: Array<(p: {colorScheme: string}) => void> = [];
+  return {
+    listeners,
+    getColorScheme: jest.fn(() => 'light'),
+    addChangeListener: jest.fn((cb: (p: {colorScheme: string}) => void) => {
+      listeners.push(cb);
+      return {remove: jest.fn()};
+    }),
+  };
+});
+const mockAppearanceListeners: Array<(p: {colorScheme: string}) => void> =
+  jest.requireMock('react-native/Libraries/Utilities/Appearance').listeners;
 
 describe('UIStore', () => {
   beforeEach(() => {
@@ -26,6 +36,13 @@ describe('UIStore', () => {
     expect(uiStore.autoNavigatetoChat).toBe(true);
     expect(uiStore.colorScheme).toBe('light');
     expect(uiStore.displayMemUsage).toBe(false);
+  });
+
+  it('Crampon : suit le thème du téléphone quand il change', () => {
+    mockAppearanceListeners.forEach(cb => cb({colorScheme: 'dark'}));
+    expect(uiStore.colorScheme).toBe('dark');
+    mockAppearanceListeners.forEach(cb => cb({colorScheme: 'light'}));
+    expect(uiStore.colorScheme).toBe('light');
   });
 
   it('should set color scheme', () => {
@@ -63,9 +80,9 @@ describe('UIStore', () => {
       expect(uiStore.language).toBe('en');
     });
 
-    it('should set language correctly', () => {
+    it('Crampon : reste en anglais même si une autre langue est enregistrée', () => {
       uiStore.setLanguage('ja');
-      expect(uiStore.language).toBe('ja');
+      expect(uiStore.language).toBe('en');
     });
 
     it('should fall back to en for unknown language', () => {
@@ -75,9 +92,9 @@ describe('UIStore', () => {
       expect(uiStore.language).toBe('en');
     });
 
-    it('should return correct l10n translations for selected language', () => {
+    it('Crampon : les textes restent en anglais', () => {
       uiStore.setLanguage('ja');
-      expect(uiStore.l10n).toBe(l10n.ja);
+      expect(uiStore.l10n).toBe(l10n.en);
     });
 
     it('should return en translations when language is en', () => {

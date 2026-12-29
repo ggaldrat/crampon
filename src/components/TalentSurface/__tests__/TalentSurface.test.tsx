@@ -55,7 +55,29 @@ describe('TalentSurface', () => {
     };
     const {getByTestId, getByText} = render(<TalentSurface step={step} />);
     expect(getByTestId('tool-used-chip')).toBeTruthy();
-    expect(getByText('used datetime')).toBeTruthy();
+    // Crampon : pastille de la charte commune (crampon-commun/src/ui.ts).
+    expect(getByText('Time')).toBeTruthy();
+  });
+
+  it('Crampon : la calculatrice se résume par son calcul', () => {
+    const step: AgentStep = {
+      toolCalls: [
+        {
+          id: 'c0',
+          function: {name: 'calculate', arguments: '{"expression":"80 * 15%"}'},
+        },
+      ],
+      toolOutcomes: [
+        {
+          callId: 'c0',
+          toolName: 'calculate',
+          result: {type: 'text', summary: '80 * 15% = 12'},
+          responseContent: '80 * 15% = 12',
+        },
+      ],
+    };
+    const {getByText} = render(<TalentSurface step={step} />);
+    expect(getByText('Calculator · 80 * 15% = 12')).toBeTruthy();
   });
 
   it('#3 error outcome → ToolErrorBlock (subtle, low-prominence)', () => {
@@ -375,21 +397,21 @@ describe('TalentSurface', () => {
         toolCalls: [
           {
             id: 'c0',
-            function: {name: 'datetime', arguments: '{}'},
+            function: {name: 'other_tool', arguments: '{}'},
             metrics: {tokens: 7, durationMs: 1200},
           },
         ],
         toolOutcomes: [
           {
             callId: 'c0',
-            toolName: 'datetime',
+            toolName: 'other_tool',
             result: {type: 'text', summary: '8:28 AM'},
             responseContent: '8:28 AM',
           },
         ],
       };
       const {getByText} = render(<TalentSurface step={step} />);
-      expect(getByText(/used datetime.+7 tokens.+1s/)).toBeTruthy();
+      expect(getByText(/used other_tool.+7 tokens.+1s/)).toBeTruthy();
     });
   });
 });

@@ -14,7 +14,7 @@ import {chatSessionStore, modelStore} from '../../store';
 import {MessageType} from '../../utils/types';
 import {L10nContext, UserContext} from '../../utils';
 
-import {SendButton, StopButton, VoiceChip} from '..';
+import {SendButton, StopButton} from '..';
 
 export interface ChatInputTopLevelProps {
   /** Whether the AI is currently streaming tokens */
@@ -203,10 +203,7 @@ export const ChatInput = observer(
                 </View>
               )}
 
-              {/* Voice chip (TTS) — always present so users can stop
-                  audio independently of text generation. Self-gates:
-                  returns null when TTS is unavailable. */}
-              <VoiceChip />
+              {/* Crampon : pas de lecture à voix haute (TTS). */}
 
               {/* Send/Stop Button */}
               {isStopVisible ? (

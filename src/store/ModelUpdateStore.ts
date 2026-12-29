@@ -1,33 +1,44 @@
 import {makeAutoObservable, runInAction, when} from 'mobx';
 import {makePersistable} from 'mobx-persist-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import DeviceInfo from 'react-native-device-info';
 
 import {chatSessionStore} from './ChatSessionStore';
 import {devReportStore} from './DevReportStore';
 import {ensureDownloaded} from './ensureDownloaded';
 import {modelStore} from './ModelStore';
-import {modelTrialStore, setTrialResumeHandler} from './ModelTrialStore';
+import {speedCheckStore} from './SpeedCheckStore';
 import {uiStore} from './UIStore';
+
+import NativeModelTrialService from '../specs/NativeModelTrialService';
+import {
+  CRAMPON_VERSION,
+  failedSince,
+  mayDownload,
+  MIN_SPEED,
+  slowModels,
+  UPDATE_CHECK,
+  UpdateSwapResult,
+  UPDATE_EVENTS,
+  updateCheckPassed,
+  updateTarget,
+} from '../services/commun';
 
 import {Model, ModelOrigin} from '../utils/types';
 
 /**
- * Crampon: keeps the installed model equal to the phone's choice after trying
- * the candidates (ModelTrialStore), or else the first recommendation of the
- * device's tier (online rules, refreshed at each launch). The newer model is
- * downloaded silently in the background, swapped in when no conversation is
- * open (launch or new chat), checked with a tiny completion, and only then is
- * the previous one deleted. A model that fails to load or answer is not
- * retried until the app itself updates (a newer engine may read it), and the
- * previous one stays; a failed download is retried at the next launch.
+ * Crampon 0.13 : remplacement automatique du modèle, la règle commune au
+ * téléphone et au PC (crampon-commun/src/update.ts) : cible = tête de gamme
+ * des règles en ligne hors modèles trop lents ici, « Thinking » ou échoués ;
+ * téléchargement en Wi-Fi ; changement quand aucune conversation n'est
+ * ouverte ; courte réponse de vérification, retour à l'ancien en cas d'échec ;
+ * ancien fichier supprimé ensuite ; mêmes rapports que le PC.
  */
 export class ModelUpdateStore {
   /** User switch in Settings. */
   enabled = true;
   /** Models that failed to load or answer: retried after an app update. */
   failedIds: string[] = [];
-  /** App build that recorded failedIds. */
+  /** App version (CRAMPON_VERSION) that recorded failedIds. */
   failedBuild: string | null = null;
   /** Model being downloaded or waiting to be swapped in (hidden from the UI). */
   pendingId: string | null = null;
@@ -41,7 +52,10 @@ export class ModelUpdateStore {
       properties: ['enabled', 'failedIds', 'failedBuild', 'pendingId'],
       storage: AsyncStorage,
     }).then(() => {
-      if (this.failedBuild !== DeviceInfo.getBuildNumber()) {
+      if (
+        failedSince(this.failedIds, this.failedBuild, CRAMPON_VERSION)
+          .length === 0
+      ) {
         runInAction(() => {
           this.failedIds = [];
         });
@@ -51,16 +65,15 @@ export class ModelUpdateStore {
           modelStore.rulesSettled &&
           modelStore.launchReloadSettled &&
           uiStore.hasCompletedOnboarding,
-        () => this.trialThenRun(),
+        () => this.run(),
       );
     });
-    setTrialResumeHandler(() => this.trialThenRun());
   }
 
   setEnabled(value: boolean) {
     this.enabled = value;
     if (value) {
-      this.trialThenRun();
+      this.run();
     }
   }
 
@@ -70,40 +83,27 @@ export class ModelUpdateStore {
   }
 
   /**
-   * First preset of the tier when it differs from the current model. Only
-   * from the online rules: when the fetch fails (slow network), the bundled
-   * PocketPal floor ranks other models first and must not trigger a swap.
+   * The model to install (commun updateTarget). Only from the online rules:
+   * when the fetch fails (slow network), the bundled PocketPal floor ranks
+   * other models first and must not trigger a swap.
    */
   get target(): Model | undefined {
     const current = this.currentModel;
-    // the phone's own trial decides once over; until then, nothing moves
-    if (!modelTrialStore.settled) {
-      return undefined;
-    }
-    const target = modelStore.models.find(
-      m => m.id === (modelTrialStore.choice ?? modelStore.tierPresetIds[0]),
-    );
     if (
       !this.enabled ||
       !modelStore.rulesFetched ||
-      !current ||
-      !target ||
-      target.id === current.id ||
-      current.origin === ModelOrigin.REMOTE ||
-      this.failedIds.includes(target.id)
+      current?.origin === ModelOrigin.REMOTE
     ) {
       return undefined;
     }
-    return target;
-  }
-
-  /** The phone tries the candidate models first, then installs its choice. */
-  async trialThenRun(): Promise<void> {
-    if (!this.enabled) {
-      return;
-    }
-    await modelTrialStore.run();
-    await this.run();
+    const id = updateTarget({
+      tier: modelStore.tierPresetIds,
+      current: current?.id,
+      // 0.14 : trop lents d'après leurs dernières vitesses, jamais pour toujours
+      tooSlow: slowModels(speedCheckStore.speeds, MIN_SPEED.phone),
+      failed: this.failedIds,
+    });
+    return id ? modelStore.models.find(m => m.id === id) : undefined;
   }
 
   async run(): Promise<void> {
@@ -111,11 +111,20 @@ export class ModelUpdateStore {
     if (this.running || !target) {
       return;
     }
+    // 1 to 2 GB: on Wi-Fi only, otherwise at a later launch
+    const unmetered = NativeModelTrialService?.isUnmetered?.();
+    if (
+      !target.isDownloaded &&
+      !mayDownload(unmetered === undefined ? null : !unmetered)
+    ) {
+      devReportStore.report(UPDATE_EVENTS.waitingNetwork, {to: target.id});
+      return;
+    }
     this.running = true;
     runInAction(() => {
       this.pendingId = target.id;
     });
-    devReportStore.report('model_update_found', {
+    devReportStore.report(UPDATE_EVENTS.found, {
       from: this.currentModel?.id,
       to: target.id,
       rulesVersion: modelStore.rulesVersion,
@@ -123,7 +132,7 @@ export class ModelUpdateStore {
     });
     try {
       if (!(await ensureDownloaded(target))) {
-        devReportStore.report('model_update_download_failed', {to: target.id});
+        devReportStore.report(UPDATE_EVENTS.downloadFailed, {to: target.id});
         return;
       }
       // Never swap under an open conversation or a running generation.
@@ -147,7 +156,7 @@ export class ModelUpdateStore {
   private async swap(target: Model): Promise<void> {
     const previous = this.currentModel;
     const result = await this.loadAndCheck(target);
-    devReportStore.report('model_update_swap', {
+    devReportStore.report(UPDATE_EVENTS.swap, {
       from: previous?.id,
       to: target.id,
       result,
@@ -158,7 +167,7 @@ export class ModelUpdateStore {
       return;
     }
     if (result === 'ok') {
-      if (previous && previous.origin !== ModelOrigin.LOCAL) {
+      if (previous) {
         await modelStore.deleteModel(previous).catch(() => {});
       }
       return;
@@ -173,9 +182,7 @@ export class ModelUpdateStore {
   }
 
   /** Load the model and have it produce a few tokens. */
-  private async loadAndCheck(
-    target: Model,
-  ): Promise<'ok' | 'failed' | 'replaced'> {
+  private async loadAndCheck(target: Model): Promise<UpdateSwapResult> {
     try {
       await modelStore.selectModel(target);
     } catch {
@@ -191,11 +198,14 @@ export class ModelUpdateStore {
       }
       try {
         const result = await lease.engine.completion({
-          messages: [{role: 'user', content: 'Bonjour'}],
-          n_predict: 8,
+          messages: [{role: 'user', content: UPDATE_CHECK.prompt}],
+          n_predict: UPDATE_CHECK.maxTokens,
           enable_thinking: false,
         });
-        return result.text?.trim() || result.content?.trim() ? 'ok' : 'failed';
+        return updateCheckPassed(result.text) ||
+          updateCheckPassed(result.content)
+          ? 'ok'
+          : 'failed';
       } finally {
         lease.end();
       }
@@ -205,7 +215,10 @@ export class ModelUpdateStore {
   }
 
   private markFailed(id: string) {
-    this.failedBuild = DeviceInfo.getBuildNumber();
+    if (this.failedBuild !== CRAMPON_VERSION) {
+      this.failedIds = [];
+    }
+    this.failedBuild = CRAMPON_VERSION;
     if (!this.failedIds.includes(id)) {
       this.failedIds.push(id);
     }

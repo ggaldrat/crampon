@@ -1,0 +1,9 @@
+<resources>
+    <!-- Android 12+ : l'écran de démarrage montre le logo sans son carré
+         sombre, sur le fond de l'appli (clair ou sombre selon le téléphone). -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+    </style>
+</resources>

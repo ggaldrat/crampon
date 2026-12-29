@@ -11,6 +11,12 @@ import type {Model} from '../../../../utils/types';
 
 import {Onboarding6Screen} from '../Onboarding6Screen';
 
+const mockUnmetered = jest.fn(() => true);
+jest.mock('../../../../specs/NativeModelTrialService', () => ({
+  __esModule: true,
+  default: {isUnmetered: () => mockUnmetered()},
+}));
+
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({
     navigate: jest.fn(),
@@ -26,9 +32,13 @@ const renderScreen = () =>
     </L10nContext.Provider>,
   );
 
-describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)', () => {
+// Crampon : aucun choix (22/12/2026), le téléchargement part tout seul.
+const renderAndDownload = async () => renderScreen();
+
+describe('Onboarding6Screen (sans choix, téléchargement automatique en Wi-Fi)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUnmetered.mockReturnValue(true);
     runInAction(() => {
       // There is no topic picker; selectedTopic stays null for the life
       // of the app. The screen always resolves the `else` tier list
@@ -89,10 +99,42 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
     );
   });
 
-  it('auto-registers the recommended fallback entry and starts the download without any tap', async () => {
+  it('downloads by itself, showing Getting ready and no model name', async () => {
     const recommended = FALLBACK_MODELS.find(m => m.recommended)!;
 
-    renderScreen();
+    const {getAllByText, queryByText, queryByTestId} = renderScreen();
+
+    await waitFor(() => {
+      expect(modelStore.checkSpaceAndDownload).toHaveBeenCalled();
+    });
+    expect(getAllByText('Getting ready').length).toBeGreaterThan(0);
+    expect(queryByText(recommended.displayName)).toBeNull();
+    expect(queryByTestId('onboarding-download')).toBeNull();
+  });
+
+  it('waits for Wi-Fi before the first download', async () => {
+    mockUnmetered.mockReturnValue(false);
+
+    const {getByText} = renderScreen();
+
+    await waitFor(() => {
+      expect(getByText('Waiting for Wi-Fi')).toBeTruthy();
+    });
+    expect(modelStore.checkSpaceAndDownload).not.toHaveBeenCalled();
+
+    mockUnmetered.mockReturnValue(true);
+    await waitFor(
+      () => {
+        expect(modelStore.checkSpaceAndDownload).toHaveBeenCalled();
+      },
+      {timeout: 5000},
+    );
+  });
+
+  it('registers the recommended fallback entry and downloads it', async () => {
+    const recommended = FALLBACK_MODELS.find(m => m.recommended)!;
+
+    await renderAndDownload();
 
     await waitFor(() => {
       expect(modelStore.registerOnboardingModel).toHaveBeenCalledWith(
@@ -116,7 +158,7 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
       modelStore.tierPresetIds = [preset.id, 'other/repo/file.gguf'];
     });
 
-    renderScreen();
+    await renderAndDownload();
 
     await waitFor(() => {
       expect(uiStore.completeOnboarding).toHaveBeenCalledWith({
@@ -128,8 +170,36 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
     expect(modelStore.checkSpaceAndDownload).toHaveBeenCalledWith(preset.id);
   });
 
+  it('skips a « Thinking » preset at the head of the tier (essai 12)', async () => {
+    const preset = {
+      id: 'openbmb/MiniCPM5-1B-GGUF/MiniCPM5-1B-Q4_K_M.gguf',
+      name: 'MiniCPM5 1B',
+      origin: 'HF',
+      isRulePreset: true,
+      isDownloaded: false,
+      progress: 0,
+    } as unknown as Model;
+    runInAction(() => {
+      modelStore.models.push(preset);
+      modelStore.tierPresetIds = [
+        'lmstudio-community/LFM2.5-1.2B-Thinking-GGUF/LFM2.5-1.2B-Thinking-Q4_K_M.gguf',
+        preset.id,
+      ];
+    });
+
+    await renderAndDownload();
+
+    await waitFor(() => {
+      expect(uiStore.completeOnboarding).toHaveBeenCalledWith({
+        topic: null,
+        modelId: preset.id,
+      });
+    });
+    expect(modelStore.checkSpaceAndDownload).toHaveBeenCalledWith(preset.id);
+  });
+
   it('loads the model into memory (selectModel) before completing onboarding, not just downloads it', async () => {
-    renderScreen();
+    await renderAndDownload();
 
     await waitFor(() => {
       expect(uiStore.completeOnboarding).toHaveBeenCalled();
@@ -148,7 +218,7 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
       new Error('network down'),
     );
 
-    const {getByText} = renderScreen();
+    const {getByText} = await renderAndDownload();
 
     await waitFor(() => {
       expect(modelStore.checkSpaceAndDownload).toHaveBeenCalledTimes(1);
@@ -185,7 +255,7 @@ describe('Onboarding6Screen (single full-screen auto-setup, no pal, no chrome)',
       },
     );
 
-    const {getByText} = renderScreen();
+    const {getByText} = await renderAndDownload();
 
     await waitFor(() => {
       expect(

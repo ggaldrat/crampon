@@ -27,7 +27,6 @@ import {
 } from 'react-native-paper';
 
 import {
-  GlobeIcon,
   MoonIcon,
   CpuChipIcon,
   LinkExternalIcon,
@@ -35,13 +34,7 @@ import {
   VolumeOnIcon,
 } from '../../assets/icons';
 
-import {
-  TextInput,
-  Menu,
-  Divider,
-  LanguageSelector,
-  InputSlider,
-} from '../../components';
+import {TextInput, Menu, Divider, InputSlider} from '../../components';
 
 import {useTheme} from '../../hooks';
 
@@ -339,24 +332,7 @@ export const SettingsScreen: React.FC = observer(() => {
             <Card.Title title={l10n.settings.appSettings} />
             <Card.Content>
               <View style={styles.settingItemContainer}>
-                {/* Language Selection */}
-                <View style={styles.switchContainer}>
-                  <View style={styles.textContainer}>
-                    <View style={styles.labelWithIconContainer}>
-                      <GlobeIcon
-                        width={20}
-                        height={20}
-                        style={styles.settingIcon}
-                        stroke={theme.colors.onSurface}
-                      />
-                      <Text variant="titleMedium" style={styles.textLabel}>
-                        {l10n.settings.language}
-                      </Text>
-                    </View>
-                  </View>
-                  <LanguageSelector />
-                </View>
-                <Divider />
+                {/* Crampon : plus de choix de langue (interface en anglais). */}
 
                 {/* Dark Mode */}
                 <View style={styles.switchContainer}>
