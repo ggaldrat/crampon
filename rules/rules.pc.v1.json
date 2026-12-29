@@ -1,9 +1,9 @@
 {
  "schema": "crampon-pc-rules/1",
  "platform": "pc",
- "rules_version": "2026-12-29+banc.71f54b32",
- "updated_at": "2026-12-29T07:18:44Z",
- "_note": "Règles de choix du modèle de Crampon PC. Les gammes sont essayées dans l'ordre ; une gamme s'applique si l'une de ses conditions est remplie. La mémoire graphique ne compte que pour une carte dédiée (une puce intégrée partage la mémoire vive). Dans une gamme, le premier modèle qui tient en mémoire est proposé ; l'essai sur la machine passe au suivant s'il écrit moins vite que min_tg_tok_s. Validé par Guillaume le 21/12/2026 (LFM3 sur 8 Go, seuil 3,5 tokens/s). Depuis le 29/12/2026, base tenue a la main : le calcul (veille/banc_regles.py) ajoute les modeles notes au banc et ordonne chaque gamme.",
+ "rules_version": "2026-12-29+banc.ac7ceb0a",
+ "updated_at": "2026-12-29T11:30:20Z",
+ "_note": "Règles de choix du modèle de Crampon PC. Les gammes sont essayées dans l'ordre ; une gamme s'applique si l'une de ses conditions est remplie. La mémoire graphique ne compte que pour une carte dédiée (une puce intégrée partage la mémoire vive). Dans une gamme, le premier modèle qui tient en mémoire est proposé ; l'essai sur la machine passe au suivant s'il écrit moins vite que min_tg_tok_s. Validé par Guillaume le 21/12/2026 (LFM3 sur 8 Go, seuil 3,5 tokens/s). Depuis le 29/12/2026, base tenue a la main : le calcul (veille/banc_regles.py) ajoute les modeles notes au banc et ordonne chaque gamme. Le 29/12/2026 (choix de Guillaume) : Qwen3.5 0.8B remplace MiniCPM5 1B comme modele de secours de la gamme petite (banc : 49 % contre 26 %).",
  "min_tg_tok_s": 3.5,
  "tiers": [
   {
@@ -41,7 +41,7 @@
    ],
    "candidates": [
     "lfm3-1.7b",
-    "minicpm5-1b"
+    "qwen3.5-0.8b"
    ]
   }
  ],
@@ -70,14 +70,14 @@
    "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
    "min_ram_gb": 2.2
   },
-  "minicpm5-1b": {
-   "display_name": "MiniCPM5 1B",
-   "hf_repo": "openbmb/MiniCPM5-1B-GGUF",
-   "hf_filename": "MiniCPM5-1B-Q4_K_M.gguf",
-   "size_bytes": 688065920,
-   "sha256": "81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa",
-   "min_ram_gb": 1.6
+  "qwen3.5-0.8b": {
+   "display_name": "Qwen3.5 0.8B",
+   "hf_repo": "unsloth/Qwen3.5-0.8B-GGUF",
+   "hf_filename": "Qwen3.5-0.8B-Q4_K_M.gguf",
+   "size_bytes": 532517120,
+   "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+   "min_ram_gb": 1.4
   }
  },
- "_empreinte": "71f54b32"
+ "_empreinte": "ac7ceb0a"
 }

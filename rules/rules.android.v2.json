@@ -2,7 +2,7 @@
  "$schema": "https://raw.githubusercontent.com/a-ghorbani/pocketpal-device-rules/main/schema/rules.v2.schema.json",
  "schema_version": "2.0.0",
  "platform": "android",
- "rules_version": "2026-11-06.1+crampon.86fbfa9b",
+ "rules_version": "2026-11-06.1+crampon.2edbe43f",
  "updated_at": "2026-11-06T00:00:00Z",
  "_quant_policy": "Within each tier, candidates are ORDERED — first per model is the primary recommendation. For ≥3B models Q4_0 is primary (Hex 5× PP speedup, lower load mem); sub-1B uses Q4_K_M.",
  "_selection_policy": {
@@ -299,6 +299,27 @@
    "description": "4 candidate(s); primary: gemma-3-1b. Validated against community benchmarks.",
    "candidates": [
     {
+     "model": "qwen3.5-0.8b",
+     "display_name": "Qwen3.5 0.8B",
+     "quant": "q4_k_m",
+     "hf_repo": "unsloth/Qwen3.5-0.8B-GGUF",
+     "hf_filename": "Qwen3.5-0.8B-Q4_K_M.gguf",
+     "params": 752393024,
+     "size_bytes": 532517120,
+     "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+     "min_ram_gb": 2.1,
+     "multimodal": true,
+     "mmproj": {
+      "hf_repo": "unsloth/Qwen3.5-0.8B-GGUF",
+      "hf_filename": "mmproj-F16.gguf",
+      "size_bytes": 204987232,
+      "sha256": "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453",
+      "modalities": [
+       "vision"
+      ]
+     }
+    },
+    {
      "model": "lfm2512bthinking",
      "display_name": "LFM2.5-1.2B-Thinking",
      "quant": "q4_k_m",
@@ -345,27 +366,6 @@
      "sha256": "8ccc5cd1f1b3602548715ae25a66ed73fd5dc68a210412eea643eb20eb75a135",
      "min_ram_gb": 2.0,
      "obs_tg": 10.3
-    },
-    {
-     "model": "qwen3.5-0.8b",
-     "display_name": "Qwen3.5 0.8B",
-     "quant": "q4_k_m",
-     "hf_repo": "unsloth/Qwen3.5-0.8B-GGUF",
-     "hf_filename": "Qwen3.5-0.8B-Q4_K_M.gguf",
-     "params": 752393024,
-     "size_bytes": 532517120,
-     "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
-     "min_ram_gb": 2.1,
-     "multimodal": true,
-     "mmproj": {
-      "hf_repo": "unsloth/Qwen3.5-0.8B-GGUF",
-      "hf_filename": "mmproj-F16.gguf",
-      "size_bytes": 204987232,
-      "sha256": "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453",
-      "modalities": [
-       "vision"
-      ]
-     }
     },
     {
      "model": "lfm2.5-350m",
