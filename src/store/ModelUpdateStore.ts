@@ -7,19 +7,24 @@ import {chatSessionStore} from './ChatSessionStore';
 import {devReportStore} from './DevReportStore';
 import {ensureDownloaded} from './ensureDownloaded';
 import {modelStore} from './ModelStore';
-import {modelTrialStore} from './ModelTrialStore';
+import {speedCheckStore} from './SpeedCheckStore';
+import {uiStore} from './UIStore';
+
+import NativeModelTrialService from '../specs/NativeModelTrialService';
+import {isThinkingModel} from '../services/commun';
 
 import {Model, ModelOrigin} from '../utils/types';
 
 /**
- * Crampon: keeps the installed model equal to the phone's choice after trying
- * the candidates (ModelTrialStore), or else the first recommendation of the
- * device's tier (online rules, refreshed at each launch). The newer model is
- * downloaded silently in the background, swapped in when no conversation is
- * open (launch or new chat), checked with a tiny completion, and only then is
- * the previous one deleted. A model that fails to load or answer is not
- * retried until the app itself updates (a newer engine may read it), and the
- * previous one stays; a failed download is retried at the next launch.
+ * Crampon (0.13, 29/12/2026): keeps the installed model equal to the first
+ * model of the device's tier in the online rules, which follow the Crampon
+ * bench (veille/banc_regles.py). Checked at each launch; the newer model is
+ * downloaded on Wi-Fi only, silently, swapped in when no conversation is open,
+ * checked with a tiny completion, and only then is the previous one deleted.
+ * A model the speed check found too slow on this phone is never the target
+ * (the phone stays on the lighter one it moved to). A model that fails to load
+ * or answer is not retried until the app itself updates, and the previous one
+ * stays; a failed download is retried at the next launch.
  */
 export class ModelUpdateStore {
   /** User switch in Settings. */
@@ -45,15 +50,21 @@ export class ModelUpdateStore {
           this.failedIds = [];
         });
       }
-      // Crampon : plus d'essai de modèles ni de changement de modèle
-      // automatique (décision du 22/12/2026). Le modèle est celui de
-      // l'accueil ; le contrôle de vitesse (SpeedCheckStore) propose un
-      // modèle plus léger, et la personne choisit.
+      when(
+        () =>
+          modelStore.rulesSettled &&
+          modelStore.launchReloadSettled &&
+          uiStore.hasCompletedOnboarding,
+        () => this.run(),
+      );
     });
   }
 
   setEnabled(value: boolean) {
     this.enabled = value;
+    if (value) {
+      this.run();
+    }
   }
 
   /** The model chat uses: loaded now, or the one reloaded at next launch. */
@@ -62,45 +73,45 @@ export class ModelUpdateStore {
   }
 
   /**
-   * First preset of the tier when it differs from the current model. Only
+   * First model of the tier, skipping the ones too slow on this phone, that
+   * think aloud or failed here, when it differs from the current model. Only
    * from the online rules: when the fetch fails (slow network), the bundled
    * PocketPal floor ranks other models first and must not trigger a swap.
    */
   get target(): Model | undefined {
     const current = this.currentModel;
-    // the phone's own trial decides once over; until then, nothing moves
-    if (!modelTrialStore.settled) {
-      return undefined;
-    }
-    const target = modelStore.models.find(
-      m => m.id === (modelTrialStore.choice ?? modelStore.tierPresetIds[0]),
-    );
     if (
       !this.enabled ||
       !modelStore.rulesFetched ||
       !current ||
-      !target ||
-      target.id === current.id ||
-      current.origin === ModelOrigin.REMOTE ||
-      this.failedIds.includes(target.id)
+      current.origin === ModelOrigin.REMOTE
     ) {
+      return undefined;
+    }
+    const id = modelStore.tierPresetIds.find(
+      i =>
+        !speedCheckStore.offered.includes(i) &&
+        !this.failedIds.includes(i) &&
+        !isThinkingModel(i),
+    );
+    const target = modelStore.models.find(m => m.id === id);
+    if (!target || target.id === current.id) {
       return undefined;
     }
     return target;
   }
 
-  /** The phone tries the candidate models first, then installs its choice. */
-  async trialThenRun(): Promise<void> {
-    if (!this.enabled) {
-      return;
-    }
-    await modelTrialStore.run();
-    await this.run();
-  }
-
   async run(): Promise<void> {
     const target = this.target;
     if (this.running || !target) {
+      return;
+    }
+    // 1 to 2 GB: on Wi-Fi only, otherwise at a later launch
+    if (
+      !target.isDownloaded &&
+      NativeModelTrialService?.isUnmetered?.() === false
+    ) {
+      devReportStore.report('model_update_waiting_wifi', {to: target.id});
       return;
     }
     this.running = true;

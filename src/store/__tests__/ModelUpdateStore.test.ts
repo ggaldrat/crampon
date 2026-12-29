@@ -42,19 +42,16 @@ jest.mock('../ChatSessionStore', () => ({
   chatSessionStore: mockChatSessionStore,
 }));
 jest.mock('../UIStore', () => ({uiStore: {hasCompletedOnboarding: false}}));
-// The phone's trial is tested in ModelTrialStore.test.ts: here it is over,
-// without a choice, so the tier's first preset is the target.
-const mockModelTrialStore: any = observable(
-  {
-    settled: true,
-    choice: undefined as string | undefined,
-    run: jest.fn(async () => {}),
-  },
-  {run: false},
-);
-jest.mock('../ModelTrialStore', () => ({
-  modelTrialStore: mockModelTrialStore,
-  setTrialResumeHandler: jest.fn(),
+// Too slow on this phone (speed check): never the target.
+const mockSpeedCheckStore: any = observable({offered: [] as string[]});
+jest.mock('../SpeedCheckStore', () => ({speedCheckStore: mockSpeedCheckStore}));
+let mockUnmetered = true;
+jest.mock('../../specs/NativeModelTrialService', () => ({
+  __esModule: true,
+  default: {isUnmetered: () => mockUnmetered},
+}));
+jest.mock('../../services/commun', () => ({
+  isThinkingModel: (id: string) => /thinking/i.test(id),
 }));
 
 // Required after the mocks above exist (imports are hoisted).
@@ -75,6 +72,7 @@ describe('ModelUpdateStore', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     downloading = false;
+    mockUnmetered = true;
     runInAction(() => {
       mockModelStore.models = [
         {id: OLD, origin: 'preset', isDownloaded: true},
@@ -84,8 +82,7 @@ describe('ModelUpdateStore', () => {
       mockModelStore.activeModelId = OLD;
       mockModelStore.downloadError = null;
       mockChatSessionStore.activeSessionId = null;
-      mockModelTrialStore.settled = true;
-      mockModelTrialStore.choice = undefined;
+      mockSpeedCheckStore.offered = [];
     });
     mockModelStore.isDownloading.mockImplementation(() => downloading);
     mockModelStore.checkSpaceAndDownload.mockImplementation(async () => {
@@ -129,27 +126,27 @@ describe('ModelUpdateStore', () => {
     expect(store.failedIds).toEqual([]);
   });
 
-  it("installs the phone's choice after its trial, not the tier's first preset", async () => {
-    const CHOSEN = 'org/chosen/chosen.gguf';
+  it('waits for Wi-Fi before downloading the new first model', async () => {
+    mockUnmetered = false;
+    const store = new ModelUpdateStore();
+    await store.run();
+    expect(mockModelStore.checkSpaceAndDownload).not.toHaveBeenCalled();
+    expect(mockModelStore.selectModel).not.toHaveBeenCalled();
+  });
+
+  it('skips models too slow on this phone and models that think aloud', async () => {
+    const LIGHT = 'org/light/light.gguf';
     runInAction(() => {
-      mockModelStore.models.push({
-        id: CHOSEN,
-        origin: 'preset',
-        isDownloaded: true,
-      });
-      mockModelTrialStore.choice = CHOSEN;
+      mockModelStore.models.push({id: LIGHT, origin: 'preset', isDownloaded: true});
+      mockModelStore.models.push({id: 'org/x/x-Thinking.gguf', origin: 'preset', isDownloaded: true});
+      mockModelStore.tierPresetIds = ['org/x/x-Thinking.gguf', NEW, LIGHT];
+      mockSpeedCheckStore.offered = [NEW];
     });
     const store = new ModelUpdateStore();
-    await store.trialThenRun();
-    expect(mockModelTrialStore.run).toHaveBeenCalled();
-    expect(mockModelStore.selectModel).toHaveBeenCalledWith(
-      expect.objectContaining({id: CHOSEN}),
-    );
-
-    // and nothing moves while the trial is not over
+    expect(store.target?.id).toBe(LIGHT);
+    // already on the lighter model the speed check moved to: nothing to do
     runInAction(() => {
-      mockModelTrialStore.choice = undefined;
-      mockModelTrialStore.settled = false;
+      mockModelStore.activeModelId = LIGHT;
     });
     expect(store.target).toBeUndefined();
   });
