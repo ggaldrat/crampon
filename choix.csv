@@ -1,2 +1,3 @@
-plateforme,gamme,hf_repo,hf_filename,raison
-# exemple (ligne ignoree) : android,mid,bartowski/HuggingFaceTB_SmolLM3-3B-GGUF,HuggingFaceTB_SmolLM3-3B-Q4_0.gguf,choix de Guillaume
+plateforme,gamme,hf_repo,hf_filename,raison,jusqu_au_banc
+# exemple (ligne ignoree) : android,mid,bartowski/HuggingFaceTB_SmolLM3-3B-GGUF,HuggingFaceTB_SmolLM3-3B-Q4_0.gguf,choix de Guillaume,oui
+android,low,unsloth/Qwen3.5-0.8B-GGUF,Qwen3.5-0.8B-Q4_K_M.gguf,choix de Guillaume le 29/12/2026 (MiniCPM5 trop faible) en attendant les 3 passages du banc,oui
