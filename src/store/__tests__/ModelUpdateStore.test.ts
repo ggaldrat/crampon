@@ -43,7 +43,9 @@ jest.mock('../ChatSessionStore', () => ({
 }));
 jest.mock('../UIStore', () => ({uiStore: {hasCompletedOnboarding: false}}));
 // Too slow on this phone (speed check): never the target.
-const mockSpeedCheckStore: any = observable({offered: [] as string[]});
+const mockSpeedCheckStore: any = observable({
+  speeds: {} as Record<string, number[]>,
+});
 jest.mock('../SpeedCheckStore', () => ({speedCheckStore: mockSpeedCheckStore}));
 let mockUnmetered = true;
 jest.mock('../../specs/NativeModelTrialService', () => ({
@@ -79,7 +81,7 @@ describe('ModelUpdateStore', () => {
       mockModelStore.activeModelId = OLD;
       mockModelStore.downloadError = null;
       mockChatSessionStore.activeSessionId = null;
-      mockSpeedCheckStore.offered = [];
+      mockSpeedCheckStore.speeds = {};
     });
     mockModelStore.isDownloading.mockImplementation(() => downloading);
     mockModelStore.checkSpaceAndDownload.mockImplementation(async () => {
@@ -145,7 +147,8 @@ describe('ModelUpdateStore', () => {
         isDownloaded: true,
       });
       mockModelStore.tierPresetIds = ['org/x/x-Thinking.gguf', NEW, LIGHT];
-      mockSpeedCheckStore.offered = [NEW];
+      // NEW écrit trop lentement ici (3 dernières vitesses sous 5 tok/s)
+      mockSpeedCheckStore.speeds = {[NEW]: [3, 3.5, 4]};
     });
     const store = new ModelUpdateStore();
     expect(store.target?.id).toBe(LIGHT);
@@ -154,6 +157,11 @@ describe('ModelUpdateStore', () => {
       mockModelStore.activeModelId = LIGHT;
     });
     expect(store.target).toBeUndefined();
+    // 0.14 : NEW écrit de nouveau assez vite, il redevient la cible
+    runInAction(() => {
+      mockSpeedCheckStore.speeds = {[NEW]: [3, 6, 6.5]};
+    });
+    expect(store.target?.id).toBe(NEW);
   });
 
   it('waits for the conversation to close before swapping', async () => {

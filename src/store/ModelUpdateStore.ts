@@ -14,6 +14,8 @@ import {
   CRAMPON_VERSION,
   failedSince,
   mayDownload,
+  MIN_SPEED,
+  slowModels,
   UPDATE_CHECK,
   UpdateSwapResult,
   UPDATE_EVENTS,
@@ -97,7 +99,8 @@ export class ModelUpdateStore {
     const id = updateTarget({
       tier: modelStore.tierPresetIds,
       current: current?.id,
-      tooSlow: speedCheckStore.offered,
+      // 0.14 : trop lents d'après leurs dernières vitesses, jamais pour toujours
+      tooSlow: slowModels(speedCheckStore.speeds, MIN_SPEED.phone),
       failed: this.failedIds,
     });
     return id ? modelStore.models.find(m => m.id === id) : undefined;
