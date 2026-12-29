@@ -120,7 +120,7 @@ def ordonner_par_banc(out):
         liste, pourquoi = banc_regles.ordonner(cands, notes, etat.get(g, {}).get("publie"), cle_modele)
         if pourquoi:
             print(f"{g} : {pourquoi}", file=sys.stderr)
-        liste, force = banc_regles.appliquer_choix(liste, choix.get(("android", g)), cle_modele)
+        liste, force = banc_regles.appliquer_choix(liste, choix.get(("android", g)), cle_modele, notes)
         tier["candidates"] = banc_regles.stabiliser(etat, g, liste, cle_modele, force=force)
     TETES_PATH.write_text(json.dumps(etat, ensure_ascii=False, indent=1), encoding="utf-8")
 

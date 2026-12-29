@@ -15,7 +15,10 @@ fixe une fois (accord de Guillaume le 29/12/2026) :
   encore notee reste en place ; une tete exclue reste tant qu'aucun modele de
   la gamme n'a de note complete (pas de changement a l'aveugle, qui ferait
   retelecharger deux fois) ;
-- choix.csv (a la main, dans veille-data) impose une tete et prime sur tout.
+- choix.csv (a la main, dans veille-data) impose une tete et prime sur tout ;
+  avec jusqu_au_banc=oui, le choix est provisoire : il cesse des que le modele
+  impose a fini ses passages au banc, et le banc reprend la main (decision de
+  Guillaume, 29/12/2026).
 """
 import csv
 import datetime
@@ -47,16 +50,17 @@ def charger_notes(root):
 
 
 def charger_choix(root):
-    """{(plateforme, gamme): (hf_repo, hf_filename, raison)} depuis choix.csv."""
+    """{(plateforme, gamme): (hf_repo, hf_filename, raison, provisoire)} depuis choix.csv."""
     f = Path(root) / "choix.csv"
     if not f.exists():
-        f.write_text("plateforme,gamme,hf_repo,hf_filename,raison\n"
+        f.write_text("plateforme,gamme,hf_repo,hf_filename,raison,jusqu_au_banc\n"
                      "# exemple (ligne ignoree) : android,mid,bartowski/HuggingFaceTB_SmolLM3-3B-GGUF,"
-                     "HuggingFaceTB_SmolLM3-3B-Q4_0.gguf,choix de Guillaume\n", encoding="utf-8")
+                     "HuggingFaceTB_SmolLM3-3B-Q4_0.gguf,choix de Guillaume,oui\n", encoding="utf-8")
         return {}
     with open(f, encoding="utf-8") as fh:
         return {(r["plateforme"].strip(), r["gamme"].strip()): (r["hf_repo"].strip(), r["hf_filename"].strip(),
-                                                                r.get("raison", ""))
+                                                                r.get("raison") or "",
+                                                                (r.get("jusqu_au_banc") or "").strip().lower() == "oui")
                 for r in csv.DictReader(fh) if r.get("plateforme") and not r["plateforme"].startswith("#")}
 
 
@@ -85,11 +89,16 @@ def ordonner(cands, notes, publie, cle):
     return liste, None
 
 
-def appliquer_choix(cands, choix, cle):
-    """Met en tete le modele impose ; renvoie la liste et la cle imposee (ou None)."""
+def appliquer_choix(cands, choix, cle, notes=None):
+    """Met en tete le modele impose ; renvoie la liste et la cle imposee (ou None).
+    Un choix provisoire (jusqu_au_banc=oui) cesse quand le modele impose a sa note
+    complete : le banc reprend la main."""
     if not choix:
         return cands, None
     voulu = f"{choix[0]}/{choix[1]}"
+    if len(choix) > 3 and choix[3] and (notes or {}).get(choix[1].lower()):
+        print(f"choix.csv : {voulu} a fini ses passages au banc, le banc reprend la main", file=sys.stderr)
+        return cands, None
     c = next((c for c in cands if cle(c) == voulu), None)
     if c is None:
         print(f"choix.csv : {voulu} absent de la gamme, ignore", file=sys.stderr)
@@ -182,7 +191,7 @@ def publier_regles_pc(root, base_path, notes, choix):
         if pourquoi:
             print(f"PC {t['id']} : {pourquoi}", file=sys.stderr)
         c = choix.get(("pc", t["id"]))
-        liste, force = appliquer_choix(liste, c, lambda x: f"{x['hf_repo']}/{x['hf_filename']}")
+        liste, force = appliquer_choix(liste, c, lambda x: f"{x['hf_repo']}/{x['hf_filename']}", notes)
         liste = stabiliser(etat, t["id"], liste, cle_de, force=cle_de(liste[0]) if force else None)
         tiers.append({**t, "candidates": [cle_de(c) for c in liste]})
     utilises = {k for t in tiers for k in t["candidates"]}
