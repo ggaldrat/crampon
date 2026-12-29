@@ -134,8 +134,16 @@ describe('ModelUpdateStore', () => {
   it('skips models too slow on this phone and models that think aloud', async () => {
     const LIGHT = 'org/light/light.gguf';
     runInAction(() => {
-      mockModelStore.models.push({id: LIGHT, origin: 'preset', isDownloaded: true});
-      mockModelStore.models.push({id: 'org/x/x-Thinking.gguf', origin: 'preset', isDownloaded: true});
+      mockModelStore.models.push({
+        id: LIGHT,
+        origin: 'preset',
+        isDownloaded: true,
+      });
+      mockModelStore.models.push({
+        id: 'org/x/x-Thinking.gguf',
+        origin: 'preset',
+        isDownloaded: true,
+      });
       mockModelStore.tierPresetIds = ['org/x/x-Thinking.gguf', NEW, LIGHT];
       mockSpeedCheckStore.offered = [NEW];
     });
