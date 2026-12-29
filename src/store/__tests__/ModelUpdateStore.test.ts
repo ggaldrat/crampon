@@ -50,9 +50,6 @@ jest.mock('../../specs/NativeModelTrialService', () => ({
   __esModule: true,
   default: {isUnmetered: () => mockUnmetered},
 }));
-jest.mock('../../services/commun', () => ({
-  isThinkingModel: (id: string) => /thinking/i.test(id),
-}));
 
 // Required after the mocks above exist (imports are hoisted).
 const {ModelUpdateStore} = require('../ModelUpdateStore');
