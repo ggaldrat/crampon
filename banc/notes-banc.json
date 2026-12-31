@@ -1,5 +1,5 @@
 {
- "genere_le": "2026-12-30T02:00:05Z",
+ "genere_le": "2026-12-31T02:00:05Z",
  "moteur": "b11960",
  "reglages": "telephone",
  "passages_requis": 3,
@@ -8,22 +8,22 @@
    "nom": "MiniCPM5-1B",
    "depot": "openbmb/MiniCPM5-1B-GGUF",
    "fichier": "MiniCPM5-1B-Q4_K_M.gguf",
-   "juste": 26,
-   "passages_complets": 1,
+   "juste": 27,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 37.57,
+   "tok_s_med": 37.705,
    "raisonne": false
   },
   {
    "nom": "LFM2.5-1.2B-Instruct",
    "depot": "lmstudio-community/LFM2.5-1.2B-Instruct-GGUF",
    "fichier": "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
-   "juste": 41,
-   "passages_complets": 1,
+   "juste": 43,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 34.525,
+   "tok_s_med": 34.52,
    "raisonne": false
   },
   {
@@ -31,21 +31,21 @@
    "depot": "lmstudio-community/LFM2.5-1.2B-Thinking-GGUF",
    "fichier": "LFM2.5-1.2B-Thinking-Q4_K_M.gguf",
    "juste": 0,
-   "passages_complets": 1,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 32.955,
+   "tok_s_med": 33.01,
    "raisonne": true
   },
   {
    "nom": "Gemma3-1B",
    "depot": "ggml-org/gemma-3-1b-it-GGUF",
    "fichier": "gemma-3-1b-it-Q4_K_M.gguf",
-   "juste": 33,
-   "passages_complets": 1,
+   "juste": 35,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 27.73,
+   "tok_s_med": 27.67,
    "raisonne": false
   },
   {
@@ -56,7 +56,7 @@
    "passages_complets": 1,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 32.394999999999996,
+   "tok_s_med": 32.31,
    "raisonne": false
   },
   {
@@ -162,11 +162,33 @@
    "nom": "LFM3-1.7B-QAD-Q4_0",
    "depot": "LiquidAI/LFM3-1.7B-GGUF",
    "fichier": "LFM3-1.7B-QAD-Q4_0.gguf",
-   "juste": null,
-   "passages_complets": 0,
+   "juste": 60,
+   "passages_complets": 1,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 24.65,
+   "tok_s_med": 24.52,
+   "raisonne": false
+  },
+  {
+   "nom": "LFM3-VL-2B-QAD-Q4_0",
+   "depot": "LiquidAI/LFM3-VL-2B-GGUF",
+   "fichier": "LFM3-VL-2B-QAD-Q4_0.gguf",
+   "juste": 60,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 24.5,
+   "raisonne": false
+  },
+  {
+   "nom": "Spark-X2.6-1.7B-Q4_K_M",
+   "depot": "XHToken/Spark-X2.6-1.7B-GGUF",
+   "fichier": "Spark-X2.6-1.7B-Q4_K_M.gguf",
+   "juste": 50,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 20.15,
    "raisonne": false
   }
  ]
