@@ -1,5 +1,5 @@
 {
- "genere_le": "2026-12-31T02:00:05Z",
+ "genere_le": "2027-01-01T02:00:12Z",
  "moteur": "b11960",
  "reglages": "telephone",
  "passages_requis": 3,
@@ -52,8 +52,8 @@
    "nom": "Qwen3.5-0.8B",
    "depot": "unsloth/Qwen3.5-0.8B-GGUF",
    "fichier": "Qwen3.5-0.8B-Q4_K_M.gguf",
-   "juste": 49,
-   "passages_complets": 1,
+   "juste": 54,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
    "tok_s_med": 32.31,
@@ -64,43 +64,43 @@
    "depot": "LiquidAI/LFM2.5-350M-GGUF",
    "fichier": "LFM2.5-350M-Q4_K_M.gguf",
    "juste": 40,
-   "passages_complets": 1,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 91.24,
+   "tok_s_med": 91.39500000000001,
    "raisonne": false
   },
   {
    "nom": "LFM2.5-230M",
    "depot": "unsloth/LFM2.5-230M-GGUF",
    "fichier": "LFM2.5-230M-Q4_K_M.gguf",
-   "juste": 26,
-   "passages_complets": 1,
+   "juste": 30,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 127.62,
+   "tok_s_med": 129.23,
    "raisonne": false
   },
   {
    "nom": "Granite4-350M",
    "depot": "ibm-granite/granite-4.0-350m-GGUF",
    "fichier": "granite-4.0-350m-Q4_K_M.gguf",
-   "juste": 25,
-   "passages_complets": 1,
+   "juste": 29,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 71.845,
+   "tok_s_med": 72.6,
    "raisonne": false
   },
   {
    "nom": "SmolLM3-3B",
    "depot": "bartowski/HuggingFaceTB_SmolLM3-3B-GGUF",
    "fichier": "HuggingFaceTB_SmolLM3-3B-Q4_0.gguf",
-   "juste": 52,
-   "passages_complets": 1,
+   "juste": 51,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 13.91,
+   "tok_s_med": 13.86,
    "raisonne": false
   },
   {
@@ -108,32 +108,32 @@
    "depot": "LiquidAI/LFM3-1.7B-GGUF",
    "fichier": "LFM3-1.7B-Q4_K_M.gguf",
    "juste": 64,
-   "passages_complets": 1,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 23.105,
+   "tok_s_med": 23.08,
    "raisonne": false
   },
   {
    "nom": "Qwen3.5-4B",
    "depot": "unsloth/Qwen3.5-4B-GGUF",
    "fichier": "Qwen3.5-4B-Q4_K_M.gguf",
-   "juste": 77,
-   "passages_complets": 1,
+   "juste": 79,
+   "passages_complets": 2,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 8.16,
+   "tok_s_med": 8.17,
    "raisonne": false
   },
   {
    "nom": "LFM2.5-VL-450M-Q4_K_M",
    "depot": "LiquidAI/LFM2.5-VL-450M-GGUF",
    "fichier": "LFM2.5-VL-450M-Q4_K_M.gguf",
-   "juste": 39,
-   "passages_complets": 1,
+   "juste": 42,
+   "passages_complets": 2,
    "complet": false,
-   "erreurs": 26,
-   "tok_s_med": 92.905,
+   "erreurs": 52,
+   "tok_s_med": 92.0,
    "raisonne": false
   },
   {
@@ -144,7 +144,7 @@
    "passages_complets": 1,
    "complet": false,
    "erreurs": 0,
-   "tok_s_med": 16.7,
+   "tok_s_med": 16.68,
    "raisonne": false
   },
   {
@@ -189,6 +189,28 @@
    "complet": false,
    "erreurs": 0,
    "tok_s_med": 20.15,
+   "raisonne": false
+  },
+  {
+   "nom": "Ternary-Bonsai-2-2B-Q2_0",
+   "depot": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+   "fichier": "Ternary-Bonsai-2-2B-Q2_0.gguf",
+   "juste": 55,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 19.5,
+   "raisonne": false
+  },
+  {
+   "nom": "MiniCPM5-2B-Q4_K_M",
+   "depot": "bartowski/MiniCPM5-2B-GGUF",
+   "fichier": "MiniCPM5-2B-Q4_K_M.gguf",
+   "juste": 55,
+   "passages_complets": 1,
+   "complet": false,
+   "erreurs": 0,
+   "tok_s_med": 16.27,
    "raisonne": false
   }
  ]
