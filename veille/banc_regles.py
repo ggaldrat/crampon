@@ -5,7 +5,8 @@ notes-banc.json, recopie par le workflow dans <veille-data>/banc/. Critere,
 fixe une fois (accord de Guillaume le 29/12/2026) :
 
 - exclus d'office : modeles qui raisonnent a voix haute (meme regle que
-  crampon-commun/src/speed.ts) ; les echecs du moteur sont deja retires par
+  crampon-commun/src/speed.ts, d'apres le nom) et ceux que le banc a vus raisonner
+  (champ « raisonne » de notes-banc.json, depuis le 02/01/2027) ; les echecs du moteur sont deja retires par
   modeles_compatibilite.csv ;
 - dans une gamme, les modeles qui ont fini leurs passages au banc passent
   devant, par note (reponses justes avec les reglages du telephone), puis par
@@ -71,7 +72,8 @@ def _nom(c):
 def ordonner(cands, notes, publie, cle):
     """Liste ordonnee ; publie = cle de la tete publiee (ou None)."""
     note = lambda c: notes.get((c.get("hf_filename") or "").lower())
-    exclus = [c for c in cands if raisonne(_nom(c))]
+    # nom (Thinking, R1...) ou mesure du banc (champ « raisonne » de notes-banc.json, 02/01/2027)
+    exclus = [c for c in cands if raisonne(_nom(c)) or (note(c) or {}).get("raisonne")]
     gardes = [c for c in cands if c not in exclus]
     notes_ = sorted([c for c in gardes if note(c)], key=lambda c: (-note(c)["juste"], -(note(c).get("tok_s_med") or 0)))
     liste = notes_ + [c for c in gardes if not note(c)]
@@ -167,7 +169,7 @@ def publier_regles_pc(root, base_path, notes, choix):
         etat = {t["id"]: {"publie": t["candidates"][0]} for t in avant["tiers"] if t.get("candidates")}
     modeles = dict(base["models"])
     for n in notes.values():
-        if raisonne(n["nom"]) or raisonne(n["fichier"]):
+        if raisonne(n["nom"]) or raisonne(n["fichier"]) or n.get("raisonne"):
             continue
         if any(m["hf_filename"].lower() == n["fichier"].lower() for m in modeles.values()):
             continue
